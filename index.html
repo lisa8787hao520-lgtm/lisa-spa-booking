@@ -679,6 +679,11 @@
   </div>
 
   <script>
+    // ==================== 雲端後台網址設定 ====================
+    // 部署完 Google Apps Script 後，把產生的 https://script.google.com/macros/s/.../exec 網址貼在下方引號內
+    // 這樣每一支客人手機一打開網站，就會自動同步你後台最新的價目表、價格與店家設定！
+    const HARDCODED_GAS_URL = 'https://script.google.com/macros/s/AKfycbzYoS0OlEjDwptuueTPdIVqPWzWqUs-h67uyXRvNr09jOFw84gQMUmE2mi3rfRtHlyUEQ/exec';
+
     // ==================== STATE & DEFAULT DATA ====================
     const STORAGE_KEYS = {
       settings: 'lisa_spa_settings_v1',
@@ -1006,6 +1011,106 @@
       orders: loadJSON(STORAGE_KEYS.orders, DEFAULT_ORDERS),
       cart: {}, // { [svcId]: qty }
     };
+
+    // ==================== CLOUD SYNC HELPERS ====================
+    function getGasUrl() {
+      const url = (HARDCODED_GAS_URL || state.settings.gasUrl || '').trim();
+      return url.startsWith('https://script.google.com/') ? url : '';
+    }
+
+    async function pushToCloud(payload, silent = false) {
+      const url = getGasUrl();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        if (!silent) showToast('雲端同步失敗，請檢查網路或 Apps Script 部署權限', 'error');
+        return false;
+      }
+    }
+
+    async function loadPublicFromCloud() {
+      const url = getGasUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(`${url}?action=getPublic&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          let updated = false;
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            state.services = data.services;
+            saveJSON(STORAGE_KEYS.services, state.services);
+            updated = true;
+          }
+          if (data.settings && typeof data.settings === 'object') {
+            const keepPin = state.settings.adminPin;
+            const keepGas = state.settings.gasUrl;
+            state.settings = Object.assign({}, state.settings, data.settings);
+            if (!data.settings.adminPin) state.settings.adminPin = keepPin;
+            if (!state.settings.gasUrl) state.settings.gasUrl = keepGas;
+            saveJSON(STORAGE_KEYS.settings, state.settings);
+            updated = true;
+          }
+          if (updated) {
+            applySettingsAndI18n();
+            renderServices();
+            renderCartUI();
+          }
+        }
+      } catch (err) {
+        // Silent fallback to local cache when offline or unconfigured
+      }
+    }
+
+    async function syncAllFromCloud(showMsg = true) {
+      const url = getGasUrl();
+      if (!url) {
+        if (showMsg) {
+          showToast('請先至「GitHub & Google 串接設定」貼上 Web App URL', 'error');
+          switchAdminTab('setup');
+        }
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=getAll&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          if (Array.isArray(data.orders)) {
+            state.orders = data.orders;
+            saveJSON(STORAGE_KEYS.orders, state.orders);
+          }
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            state.services = data.services;
+            saveJSON(STORAGE_KEYS.services, state.services);
+          }
+          if (data.settings && typeof data.settings === 'object') {
+            const keepGas = state.settings.gasUrl;
+            state.settings = Object.assign({}, state.settings, data.settings);
+            if (!data.settings.gasUrl) state.settings.gasUrl = keepGas;
+            saveJSON(STORAGE_KEYS.settings, state.settings);
+          }
+          applySettingsAndI18n();
+          renderServices();
+          renderCartUI();
+          if (state.adminUnlocked) {
+            renderAdminOrders();
+            renderAdminServices();
+            populateSettingsForm();
+          }
+          if (showMsg) showToast(`已同步雲端最新資料（${state.orders.length} 筆訂單、${state.services.length} 項服務）`, 'success');
+        } else if (showMsg) {
+          showToast('回傳格式不正確，請確認已貼上最新版 Apps Script 程式碼並重新部署', 'error');
+        }
+      } catch (err) {
+        if (showMsg) showToast('無法連線至 Google 試算表，請確認部署權限為「所有人」', 'error');
+      }
+    }
 
     // ==================== HELPERS ====================
     function formatVND(amount) {
@@ -1355,20 +1460,7 @@
       saveJSON(STORAGE_KEYS.orders, state.orders);
 
       // Sync to Google Apps Script if configured
-      let cloudSynced = false;
-      if (state.settings.gasUrl && state.settings.gasUrl.startsWith('https://script.google.com/')) {
-        try {
-          await fetch(state.settings.gasUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'createOrder', order })
-          });
-          cloudSynced = true;
-        } catch (err) {
-          console.warn('Cloud sync failed, kept locally:', err);
-        }
-      }
+      const cloudSynced = await pushToCloud({ action: 'createOrder', order }, true);
 
       submitBtn.disabled = false;
       closeCart();
@@ -1436,9 +1528,9 @@
 
     function updateSyncBadge() {
       const el = document.getElementById('sync-status-badge');
-      if (state.settings.gasUrl && state.settings.gasUrl.startsWith('https://script.google.com/')) {
+      if (getGasUrl()) {
         el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>已設定 Google 試算表雲端同步</span>`;
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>已啟用跨裝置雲端同步（電腦／手機同步）</span>`;
       } else {
         el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
         el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>本機預覽模式（可至「串接設定」啟用跨裝置同步）</span>`;
@@ -1549,12 +1641,13 @@
         inp.addEventListener('change', () => updateOrderField(inp.dataset.orderTherapist, 'assignedTherapist', inp.value.trim()));
       });
       container.querySelectorAll('[data-order-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.dataset.orderDel;
           state.orders = state.orders.filter(o => o.id !== id);
           saveJSON(STORAGE_KEYS.orders, state.orders);
           renderAdminOrders();
-          showToast(`已刪除訂單 ${id}`);
+          const synced = await pushToCloud({ action: 'deleteOrder', id }, true);
+          showToast(synced ? `已刪除訂單 ${id} 並同步雲端` : `已刪除訂單 ${id}`);
         });
       });
       lucide.createIcons();
@@ -1568,38 +1661,11 @@
       renderAdminOrders();
       showToast('訂單已更新', 'success');
 
-      if (state.settings.gasUrl && state.settings.gasUrl.startsWith('https://script.google.com/')) {
-        try {
-          await fetch(state.settings.gasUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'updateOrder', id: orderId, field, value })
-          });
-        } catch (err) {}
-      }
+      await pushToCloud({ action: 'updateOrder', id: orderId, field, value }, true);
     }
 
     async function syncOrdersFromCloud() {
-      if (!state.settings.gasUrl || !state.settings.gasUrl.startsWith('https://script.google.com/')) {
-        showToast('請先至「GitHub & Google 串接設定」貼上 Web App URL', 'error');
-        switchAdminTab('setup');
-        return;
-      }
-      try {
-        const res = await fetch(`${state.settings.gasUrl}?action=listOrders`);
-        const data = await res.json();
-        if (Array.isArray(data.orders)) {
-          state.orders = data.orders;
-          saveJSON(STORAGE_KEYS.orders, state.orders);
-          renderAdminOrders();
-          showToast(`已同步 ${data.orders.length} 筆雲端訂單`, 'success');
-        } else {
-          showToast('回傳格式不正確，請檢查 Apps Script 程式碼', 'error');
-        }
-      } catch (err) {
-        showToast('無法連線至 Google 試算表，請確認部署權限為「所有人」', 'error');
-      }
+      await syncAllFromCloud(true);
     }
 
     function exportOrdersCSV() {
@@ -1669,7 +1735,9 @@
           saveJSON(STORAGE_KEYS.services, state.services);
           renderAdminServices();
           renderServices();
-          showToast(svc.active ? '項目已重新上架' : '項目已下架');
+          pushToCloud({ action: 'saveServices', services: state.services }, true).then(ok => {
+            showToast(ok ? (svc.active ? '項目已上架並同步雲端' : '項目已下架並同步雲端') : (svc.active ? '項目已重新上架' : '項目已下架'), ok ? 'success' : 'info');
+          });
         });
       });
       tbody.querySelectorAll('[data-svc-edit]').forEach(btn => {
@@ -1681,7 +1749,9 @@
           saveJSON(STORAGE_KEYS.services, state.services);
           renderAdminServices();
           renderServices();
-          showToast('已刪除服務項目');
+          pushToCloud({ action: 'saveServices', services: state.services }, true).then(ok => {
+            showToast(ok ? '已刪除並同步雲端（手機重新整理即可看到）' : '已刪除服務項目', ok ? 'success' : 'info');
+          });
         });
       });
     }
@@ -1753,7 +1823,9 @@
       closeServiceModal();
       renderAdminServices();
       renderServices();
-      showToast('服務項目已儲存', 'success');
+      pushToCloud({ action: 'saveServices', services: state.services }, true).then(ok => {
+        showToast(ok ? '服務已儲存並同步雲端（手機重整即時生效）' : '服務項目已儲存（本機）', 'success');
+      });
     }
 
     // ==================== ADMIN: SETTINGS & GAS CODE ====================
@@ -1766,47 +1838,101 @@
       document.getElementById('set-email').value = s.email;
       document.getElementById('set-fx-rate').value = s.fxVndPerTwd;
       document.getElementById('set-admin-pin').value = s.adminPin;
-      document.getElementById('set-gas-url').value = s.gasUrl || '';
+      document.getElementById('set-gas-url').value = HARDCODED_GAS_URL || s.gasUrl || '';
     }
 
     const GAS_TEMPLATE_CODE = `// 貼上至 Google 試算表 → 擴充功能 → Apps Script
-// 部署為網頁應用程式（誰可以存取：所有人）
-const SHEET_NAME = 'Orders';
+// 部署為網頁應用程式（執行身分：我 / 誰可以存取：所有人）
+// 支援三張工作表自動同步：Orders（訂單）、Services（價目表）、Settings（店家設定）
+const ORDERS_SHEET = 'Orders';
+const SERVICES_SHEET = 'Services';
+const SETTINGS_SHEET = 'Settings';
 
-function getSheet() {
+function getOrCreateSheet(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME);
+  let sh = ss.getSheetByName(name);
   if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(['id', 'createdAt', 'date', 'time', 'guests', 'name', 'phone', 'email', 'therapistPref', 'assignedTherapist', 'note', 'itemsJson', 'totalMinutes', 'totalPrice', 'status']);
+    sh = ss.insertSheet(name);
+    if (headers && headers.length) sh.appendRow(headers);
   }
   return sh;
 }
 
-function doGet(e) {
-  const sh = getSheet();
+function readOrders() {
+  const sh = getOrCreateSheet(ORDERS_SHEET, ['id', 'createdAt', 'date', 'time', 'guests', 'name', 'phone', 'email', 'therapistPref', 'assignedTherapist', 'note', 'itemsJson', 'totalMinutes', 'totalPrice', 'status']);
   const rows = sh.getDataRange().getValues();
   const headers = rows.shift() || [];
-  const orders = rows.filter(r => r[0]).map(r => {
+  return rows.filter(r => r[0]).map(r => {
     const obj = {};
     headers.forEach((h, i) => obj[h] = r[i]);
     try { obj.items = JSON.parse(obj.itemsJson || '[]'); } catch(err) { obj.items = []; }
     return obj;
   }).reverse();
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, orders }))
+}
+
+function readServices() {
+  const sh = getOrCreateSheet(SERVICES_SHEET, ['id', 'category', 'nameJson', 'descJson', 'duration', 'price', 'popular', 'active']);
+  const rows = sh.getDataRange().getValues();
+  rows.shift();
+  return rows.filter(r => r[0]).map(r => {
+    let name = { zh: '', en: '', vi: '' };
+    let desc = { zh: '', en: '', vi: '' };
+    try { name = JSON.parse(r[2] || '{}'); } catch(err) {}
+    try { desc = JSON.parse(r[3] || '{}'); } catch(err) {}
+    return {
+      id: String(r[0]),
+      category: String(r[1] || 'body'),
+      name: name,
+      desc: desc,
+      duration: Number(r[4]) || 60,
+      price: Number(r[5]) || 0,
+      popular: r[6] === true || r[6] === 'true' || r[6] === 'TRUE',
+      active: !(r[7] === false || r[7] === 'false' || r[7] === 'FALSE')
+    };
+  });
+}
+
+function readSettings(includePin) {
+  const sh = getOrCreateSheet(SETTINGS_SHEET, ['key', 'value']);
+  const rows = sh.getDataRange().getValues();
+  rows.shift();
+  const obj = {};
+  rows.forEach(r => {
+    const k = String(r[0] || '');
+    if (!k) return;
+    if (k === 'adminPin' && !includePin) return;
+    obj[k] = k === 'fxVndPerTwd' ? Number(r[1]) || 790 : String(r[1] ?? '');
+  });
+  return obj;
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getAll';
+  let result = { ok: true };
+  if (action === 'getPublic') {
+    result.services = readServices();
+    result.settings = readSettings(false);
+  } else if (action === 'listOrders') {
+    result.orders = readOrders();
+  } else {
+    result.orders = readOrders();
+    result.services = readServices();
+    result.settings = readSettings(true);
+  }
+  return ContentService.createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  const sh = getSheet();
-  const data = JSON.parse(e.postData.contents);
+  const data = JSON.parse(e.postData.contents || '{}');
   if (data.action === 'createOrder' && data.order) {
+    const sh = getOrCreateSheet(ORDERS_SHEET, ['id', 'createdAt', 'date', 'time', 'guests', 'name', 'phone', 'email', 'therapistPref', 'assignedTherapist', 'note', 'itemsJson', 'totalMinutes', 'totalPrice', 'status']);
     const o = data.order;
     sh.appendRow([o.id, o.createdAt, o.date, o.time, o.guests, o.name, o.phone, o.email || '', o.therapistPref || '', o.assignedTherapist || '', o.note || '', JSON.stringify(o.items || []), o.totalMinutes, o.totalPrice, o.status || 'pending']);
   } else if (data.action === 'updateOrder') {
+    const sh = getOrCreateSheet(ORDERS_SHEET, ['id', 'createdAt', 'date', 'time', 'guests', 'name', 'phone', 'email', 'therapistPref', 'assignedTherapist', 'note', 'itemsJson', 'totalMinutes', 'totalPrice', 'status']);
     const rows = sh.getDataRange().getValues();
-    const headers = rows[0];
-    const col = headers.indexOf(data.field);
+    const col = rows[0].indexOf(data.field);
     if (col >= 0) {
       for (let i = 1; i < rows.length; i++) {
         if (String(rows[i][0]) === String(data.id)) {
@@ -1815,6 +1941,30 @@ function doPost(e) {
         }
       }
     }
+  } else if (data.action === 'deleteOrder') {
+    const sh = getOrCreateSheet(ORDERS_SHEET, ['id', 'createdAt', 'date', 'time', 'guests', 'name', 'phone', 'email', 'therapistPref', 'assignedTherapist', 'note', 'itemsJson', 'totalMinutes', 'totalPrice', 'status']);
+    const rows = sh.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][0]) === String(data.id)) {
+        sh.deleteRow(i + 1);
+        break;
+      }
+    }
+  } else if (data.action === 'saveServices' && Array.isArray(data.services)) {
+    const sh = getOrCreateSheet(SERVICES_SHEET, ['id', 'category', 'nameJson', 'descJson', 'duration', 'price', 'popular', 'active']);
+    sh.clearContents();
+    sh.appendRow(['id', 'category', 'nameJson', 'descJson', 'duration', 'price', 'popular', 'active']);
+    data.services.forEach(s => {
+      sh.appendRow([s.id, s.category, JSON.stringify(s.name || {}), JSON.stringify(s.desc || {}), Number(s.duration) || 60, Number(s.price) || 0, !!s.popular, s.active !== false]);
+    });
+  } else if (data.action === 'saveSettings' && data.settings) {
+    const sh = getOrCreateSheet(SETTINGS_SHEET, ['key', 'value']);
+    sh.clearContents();
+    sh.appendRow(['key', 'value']);
+    Object.keys(data.settings).forEach(k => {
+      if (k === 'gasUrl') return;
+      sh.appendRow([k, String(data.settings[k] ?? '')]);
+    });
   }
   return ContentService.createTextOutput(JSON.stringify({ ok: true }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -1911,6 +2061,7 @@ function doPost(e) {
           document.getElementById('input-admin-pin').value = '';
           renderAdminGate();
           showToast('已登入商家後台', 'success');
+          if (getGasUrl()) syncAllFromCloud(false);
         } else {
           showToast('PIN 碼不正確（預設：8888）', 'error');
         }
@@ -1956,7 +2107,11 @@ function doPost(e) {
         saveJSON(STORAGE_KEYS.settings, state.settings);
         applySettingsAndI18n();
         renderServices();
-        showToast('店家設定已儲存', 'success');
+        const cloudSettings = Object.assign({}, state.settings);
+        delete cloudSettings.gasUrl;
+        pushToCloud({ action: 'saveSettings', settings: cloudSettings }, true).then(ok => {
+          showToast(ok ? '店家設定已儲存並同步雲端' : '店家設定已儲存（本機）', 'success');
+        });
       });
 
       document.getElementById('btn-save-gas-url').addEventListener('click', () => {
@@ -1971,6 +2126,7 @@ function doPost(e) {
       });
 
       lucide.createIcons();
+      if (getGasUrl()) loadPublicFromCloud();
     }
 
     window.addEventListener('DOMContentLoaded', init);
