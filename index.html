@@ -250,11 +250,11 @@
       <div class="w-12 h-12 rounded-full bg-spa-sage/10 text-spa-sage flex items-center justify-center mx-auto mb-3">
         <i data-lucide="lock" class="w-6 h-6"></i>
       </div>
-      <h2 class="text-lg font-bold text-spa-ink mb-1">商家後台登入</h2>
-      <p class="text-xs text-spa-muted mb-4">請輸入後台管理 PIN 碼（預覽預設密碼：<strong class="text-spa-ink">8888</strong>）</p>
+      <h2 id="adm-lock-title" class="text-lg font-bold text-spa-ink mb-1">商家後台登入</h2>
+      <p id="adm-lock-sub" class="text-xs text-spa-muted mb-4">請輸入後台管理 PIN 碼（預設密碼：8888）</p>
       <form id="form-admin-login" class="space-y-3">
         <input id="input-admin-pin" type="password" inputmode="numeric" maxlength="10" placeholder="輸入 PIN 碼" class="w-full text-center tracking-widest text-lg px-4 py-2.5 rounded-xl border border-spa-stone focus:outline-none focus:ring-2 focus:ring-spa-sage/40 focus:border-spa-sage" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white font-semibold text-sm transition">進入後台管理</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white font-semibold text-sm transition" id="adm-lock-submit">進入後台管理</button>
         <button type="button" id="btn-back-to-shop-from-lock" class="w-full py-2 text-xs text-spa-muted hover:text-spa-ink">返回客人預約畫面</button>
       </form>
     </div>
@@ -266,7 +266,7 @@
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-spa-ink flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-5 h-5 text-spa-sage"></i>
-            <span>LISA SPA 商家後台</span>
+            <span id="adm-title">LISA SPA 商家後台</span>
           </h1>
           <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-spa-muted">
             <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
@@ -276,30 +276,40 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <button id="btn-admin-push-all" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span id="adm-btn-push-all">一鍵上傳價目表至雲端</span>
+          </button>
           <button id="btn-admin-refresh-sync" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-spa-stone bg-white hover:bg-spa-sand text-xs font-medium transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>同步雲端訂單</span>
+            <span id="adm-btn-sync">同步雲端訂單</span>
           </button>
           <button id="btn-admin-logout" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-spa-stone bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-medium transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>鎖定返回</span>
+            <span id="adm-btn-logout">鎖定返回</span>
           </button>
         </div>
+      </div>
+
+      <!-- Cloud Diagnostic Banner (hidden unless warning/error) -->
+      <div id="cloud-diag-banner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <div id="cloud-diag-text" class="leading-relaxed"></div>
+        <button id="btn-diag-goto-setup" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0">前往查看</button>
       </div>
 
       <!-- Admin Navigation Tabs -->
       <div class="flex items-center gap-1.5 border-b border-spa-stone overflow-x-auto no-scrollbar">
         <button data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-          <span>預約訂單管理</span>
+          <span id="adm-tab-lbl-orders">預約訂單管理</span>
         </button>
         <button data-admin-tab="services" class="admin-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="list-plus" class="w-4 h-4"></i>
-          <span>項目與價格設定</span>
+          <span id="adm-tab-lbl-services">項目與價格設定</span>
         </button>
         <button data-admin-tab="setup" class="admin-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="cloud-cog" class="w-4 h-4"></i>
-          <span>GitHub & Google 串接設定</span>
+          <span id="adm-tab-lbl-setup">GitHub & Google 串接設定</span>
         </button>
       </div>
 
@@ -308,19 +318,19 @@
         <!-- KPI Row -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white rounded-2xl border border-spa-stone p-4">
-            <div class="text-xs text-spa-muted mb-1">今日預約筆數</div>
+            <div id="adm-kpi-lbl-today" class="text-xs text-spa-muted mb-1">今日預約筆數</div>
             <div id="kpi-today" class="text-2xl font-bold text-spa-ink">0</div>
           </div>
           <div class="bg-white rounded-2xl border border-spa-stone p-4">
-            <div class="text-xs text-spa-muted mb-1">待確認新訂單</div>
+            <div id="adm-kpi-lbl-pending" class="text-xs text-spa-muted mb-1">待確認新訂單</div>
             <div id="kpi-pending" class="text-2xl font-bold text-amber-600">0</div>
           </div>
           <div class="bg-white rounded-2xl border border-spa-stone p-4">
-            <div class="text-xs text-spa-muted mb-1">已確認 / 待服務</div>
+            <div id="adm-kpi-lbl-confirmed" class="text-xs text-spa-muted mb-1">已確認 / 待服務</div>
             <div id="kpi-confirmed" class="text-2xl font-bold text-spa-sage">0</div>
           </div>
           <div class="bg-white rounded-2xl border border-spa-stone p-4">
-            <div class="text-xs text-spa-muted mb-1">有效預估營收</div>
+            <div id="adm-kpi-lbl-revenue" class="text-xs text-spa-muted mb-1">有效預估營收</div>
             <div id="kpi-revenue" class="text-xl sm:text-2xl font-bold text-spa-ink truncate">0 ₫</div>
           </div>
         </div>
@@ -341,7 +351,7 @@
             </div>
             <button id="btn-export-csv" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white text-xs font-medium transition">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>匯出 CSV</span>
+              <span id="adm-btn-export">匯出 CSV</span>
             </button>
           </div>
         </div>
@@ -355,10 +365,10 @@
       <!-- TAB 2: Services Menu Management -->
       <div id="admin-tab-services" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-xs sm:text-sm text-spa-muted">在此新增或修改服務名稱、分鐘數、價格後，前端預約頁面會立即同步更新。</p>
+          <p id="adm-svc-hint" class="text-xs sm:text-sm text-spa-muted">在此新增或修改服務名稱、分鐘數、價格後，前端預約頁面會立即同步更新。</p>
           <button id="btn-open-service-modal" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white text-xs sm:text-sm font-semibold transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>新增服務項目</span>
+            <span id="adm-btn-add-svc">新增服務項目</span>
           </button>
         </div>
 
@@ -367,12 +377,12 @@
             <table class="w-full text-left text-xs sm:text-sm min-w-[680px]">
               <thead class="bg-spa-sand/70 text-spa-muted text-xs border-b border-spa-stone">
                 <tr>
-                  <th class="px-4 py-3 font-semibold">服務項目</th>
-                  <th class="px-3 py-3 font-semibold">分類</th>
-                  <th class="px-3 py-3 font-semibold">分鐘數</th>
-                  <th class="px-3 py-3 font-semibold">價格 (VND)</th>
-                  <th class="px-3 py-3 font-semibold">狀態</th>
-                  <th class="px-4 py-3 font-semibold text-right">操作</th>
+                  <th id="adm-th-svc" class="px-4 py-3 font-semibold">服務項目</th>
+                  <th id="adm-th-cat" class="px-3 py-3 font-semibold">分類</th>
+                  <th id="adm-th-min" class="px-3 py-3 font-semibold">分鐘數</th>
+                  <th id="adm-th-price" class="px-3 py-3 font-semibold">價格 (VND)</th>
+                  <th id="adm-th-status" class="px-3 py-3 font-semibold">狀態</th>
+                  <th id="adm-th-action" class="px-4 py-3 font-semibold text-right">操作</th>
                 </tr>
               </thead>
               <tbody id="admin-services-tbody" class="divide-y divide-spa-stone/60">
@@ -390,35 +400,35 @@
           <div class="bg-white rounded-2xl border border-spa-stone p-5 space-y-3">
             <h3 class="font-bold text-base text-spa-ink flex items-center gap-2">
               <i data-lucide="store" class="w-4 h-4 text-spa-sage"></i>
-              <span>店家基本資訊</span>
+              <span id="adm-set-store-title">店家基本資訊</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label class="block text-spa-muted mb-1">店家名稱</label>
+                <label id="adm-lbl-store-name" class="block text-spa-muted mb-1">店家名稱</label>
                 <input id="set-store-name" type="text" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
               <div>
-                <label class="block text-spa-muted mb-1">營業時間</label>
+                <label id="adm-lbl-hours" class="block text-spa-muted mb-1">營業時間</label>
                 <input id="set-hours" type="text" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-spa-muted mb-1">店家地址（顯示於 Google 地圖說明）</label>
+                <label id="adm-lbl-address" class="block text-spa-muted mb-1">店家地址（顯示於 Google 地圖說明）</label>
                 <input id="set-address" type="text" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
               <div>
-                <label class="block text-spa-muted mb-1">WhatsApp / 電話（含國碼）</label>
+                <label id="adm-lbl-phone" class="block text-spa-muted mb-1">WhatsApp / 電話（含國碼）</label>
                 <input id="set-phone" type="text" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
               <div>
-                <label class="block text-spa-muted mb-1">聯絡信箱</label>
+                <label id="adm-lbl-email" class="block text-spa-muted mb-1">聯絡信箱</label>
                 <input id="set-email" type="email" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
               <div>
-                <label class="block text-spa-muted mb-1">匯率參考（1 TWD = ? VND）</label>
+                <label id="adm-lbl-fx" class="block text-spa-muted mb-1">匯率參考（1 TWD = ? VND）</label>
                 <input id="set-fx-rate" type="number" min="100" step="10" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
               <div>
-                <label class="block text-spa-muted mb-1">後台登入 PIN 碼</label>
+                <label id="adm-lbl-pin" class="block text-spa-muted mb-1">後台登入 PIN 碼</label>
                 <input id="set-admin-pin" type="text" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
               </div>
             </div>
@@ -429,7 +439,7 @@
           <div class="bg-white rounded-2xl border border-spa-stone p-5 space-y-3">
             <h3 class="font-bold text-base text-spa-ink flex items-center gap-2">
               <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
-              <span>免費雲端後台串接（Google 試算表）</span>
+              <span id="adm-gas-title">免費雲端後台串接（Google 試算表）</span>
             </h3>
             <p class="text-xs text-spa-muted leading-relaxed">
               GitHub Pages 本身為靜態網頁。貼上免費的 <strong>Google Apps Script 網頁應用程式網址</strong> 後，所有從客人手機送出的預約單，都會即時寫入您的 Google 試算表並同步顯示在這個後台。
@@ -442,7 +452,7 @@
               <button id="btn-save-gas-url" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">儲存並啟用串接</button>
               <button id="btn-copy-gas-code" class="flex-1 py-2 px-3 rounded-xl border border-spa-stone bg-spa-sand hover:bg-spa-stone/70 text-spa-ink text-xs font-semibold transition inline-flex items-center justify-center gap-1.5">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>複製 Apps Script 程式碼</span>
+                <span id="adm-btn-copy-gas">複製 Apps Script 程式碼</span>
               </button>
             </div>
             <div class="bg-spa-cream rounded-xl border border-spa-stone p-3 text-[11px] text-spa-muted space-y-1">
@@ -458,7 +468,7 @@
         <div class="bg-white rounded-2xl border border-spa-stone p-5">
           <h3 class="font-bold text-base text-spa-ink flex items-center gap-2 mb-3">
             <i data-lucide="globe" class="w-4 h-4 text-spa-gold"></i>
-            <span>上架至 GitHub Pages 與 Google 地圖教學</span>
+            <span id="adm-guide-title">上架至 GitHub Pages 與 Google 地圖教學</span>
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-spa-cream border border-spa-stone/80">
@@ -626,7 +636,7 @@
         <input id="svc-id" type="hidden" />
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-spa-muted mb-1">分類 *</label>
+            <label id="adm-svc-lbl-cat" class="block text-spa-muted mb-1">分類 *</label>
             <select id="svc-category" class="w-full px-3 py-2 rounded-xl border border-spa-stone bg-white">
               <option value="hair">越式洗髮</option>
               <option value="body">身體按摩</option>
@@ -636,43 +646,43 @@
             </select>
           </div>
           <div>
-            <label class="block text-spa-muted mb-1">分鐘數 *</label>
+            <label id="adm-svc-lbl-min" class="block text-spa-muted mb-1">分鐘數 *</label>
             <input id="svc-duration" type="number" min="15" step="5" required placeholder="60" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-spa-muted mb-1">價格 (VND) *</label>
+            <label id="adm-svc-lbl-price" class="block text-spa-muted mb-1">價格 (VND) *</label>
             <input id="svc-price" type="number" min="0" step="10000" required placeholder="350000" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
           </div>
           <div class="flex items-end pb-2">
             <label class="inline-flex items-center gap-2 cursor-pointer">
               <input id="svc-popular" type="checkbox" class="accent-spa-gold w-4 h-4 rounded" />
-              <span class="font-medium text-spa-ink">標記為「人氣推薦」</span>
+              <span id="adm-svc-lbl-pop" class="font-medium text-spa-ink">標記為「人氣推薦」</span>
             </label>
           </div>
         </div>
         <div>
-          <label class="block text-spa-muted mb-1">名稱（繁體中文）*</label>
+          <label id="adm-svc-lbl-nzh" class="block text-spa-muted mb-1">名稱（繁體中文）*</label>
           <input id="svc-name-zh" type="text" required placeholder="例如：皇家越式草本洗髮" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-spa-muted mb-1">名稱（English）</label>
+            <label id="adm-svc-lbl-nen" class="block text-spa-muted mb-1">名稱（English）</label>
             <input id="svc-name-en" type="text" placeholder="Royal Vietnamese Hair Wash" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
           </div>
           <div>
-            <label class="block text-spa-muted mb-1">名稱（Tiếng Việt）</label>
+            <label id="adm-svc-lbl-nvi" class="block text-spa-muted mb-1">名稱（Tiếng Việt）</label>
             <input id="svc-name-vi" type="text" placeholder="Gội đầu dưỡng sinh Hoàng gia" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
           </div>
         </div>
         <div>
-          <label class="block text-spa-muted mb-1">服務說明（繁體中文）</label>
+          <label id="adm-svc-lbl-dzh" class="block text-spa-muted mb-1">服務說明（繁體中文）</label>
           <textarea id="svc-desc-zh" rows="2" placeholder="簡述服務內容、流程或特色..." class="w-full px-3 py-2 rounded-xl border border-spa-stone"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-service-modal" class="px-4 py-2 rounded-xl border border-spa-stone text-spa-ink font-medium hover:bg-spa-sand">取消</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white font-semibold">儲存項目</button>
+          <button type="submit" id="adm-btn-save-svc" class="px-4 py-2 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white font-semibold">儲存項目</button>
         </div>
       </form>
     </div>
@@ -976,10 +986,246 @@
     };
 
     const STATUS_META = {
-      pending: { label: '待確認', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-      confirmed: { label: '已確認', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      completed: { label: '已完成', cls: 'bg-slate-100 text-slate-700 border-slate-300' },
-      cancelled: { label: '已取消', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+      pending: { label: { zh: '待確認', en: 'Pending', vi: 'Chờ xác nhận' }, cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+      confirmed: { label: { zh: '已確認', en: 'Confirmed', vi: 'Đã xác nhận' }, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      completed: { label: { zh: '已完成', en: 'Completed', vi: 'Hoàn thành' }, cls: 'bg-slate-100 text-slate-700 border-slate-300' },
+      cancelled: { label: { zh: '已取消', en: 'Cancelled', vi: 'Đã hủy' }, cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+    };
+
+    function getStatusLabel(status) {
+      const m = STATUS_META[status] || STATUS_META.pending;
+      return m.label[state.lang] || m.label.zh;
+    }
+
+    const ADMIN_I18N = {
+      zh: {
+        lockTitle: '商家後台登入',
+        lockSub: '請輸入後台管理 PIN 碼（預設密碼：8888）',
+        pinPh: '輸入 PIN 碼',
+        lockSubmit: '進入後台管理',
+        backShop: '返回客人預約畫面',
+        title: '商家後台',
+        syncOk: '已啟用跨裝置雲端同步（電腦／手機同步）',
+        syncLocal: '本機預覽模式（可至「串接設定」啟用跨裝置同步）',
+        btnPushAll: '上傳價目表到雲端',
+        btnSync: '從雲端抓取最新',
+        btnLogout: '鎖定返回',
+        tabOrders: '預約訂單管理',
+        tabServices: '項目與價格設定',
+        tabSetup: 'GitHub & Google 串接設定',
+        kpiToday: '今日預約筆數',
+        kpiPending: '待確認新訂單',
+        kpiConfirmed: '已確認 / 待服務',
+        kpiRevenue: '有效預估營收',
+        filterAll: '全部',
+        searchPh: '搜尋姓名、電話、單號...',
+        btnExport: '匯出 CSV',
+        emptyOrders: '目前沒有符合條件的預約訂單',
+        guestsUnit: '位',
+        prefLabel: '偏好',
+        itemsLabel: '項目：',
+        noteLabel: '備註：',
+        statusPrefix: '狀態：',
+        therapistPh: '指派師父（如：師父 A）',
+        btnWaReply: 'WhatsApp 回覆',
+        waReplyTpl: (o, store) => `您好 ${o.name}，這裡是 ${store}。已收到您的預約（單號 ${o.id}，${o.date} ${o.time}，共 ${o.guests} 位），為您確認預約成功，期待您的光臨！`,
+        svcHint: '在此新增或修改服務名稱、分鐘數、價格後，前端預約頁面與雲端會立即同步更新。',
+        btnAddSvc: '新增服務項目',
+        thSvc: '服務項目',
+        thCat: '分類',
+        thMin: '分鐘數',
+        thPrice: '價格 (VND)',
+        thStatus: '狀態',
+        thAction: '操作',
+        minUnit: '分',
+        activeOn: '上架中',
+        activeOff: '已下架',
+        btnEdit: '編輯',
+        btnDel: '刪除',
+        modalAddSvc: '新增服務項目',
+        modalEditSvc: '編輯服務項目',
+        lblCat: '分類 *',
+        lblMin: '分鐘數 *',
+        lblPrice: '價格 (VND) *',
+        lblPop: '標記為「人氣推薦」',
+        lblNameZh: '名稱（繁體中文）*',
+        lblNameEn: '名稱（English）',
+        lblNameVi: '名稱（Tiếng Việt）',
+        lblDescZh: '服務說明（繁體中文）',
+        btnCancel: '取消',
+        btnSaveSvc: '儲存項目',
+        setStoreTitle: '店家基本資訊',
+        lblStoreName: '店家名稱',
+        lblHours: '營業時間',
+        lblAddress: '店家地址（顯示於 Google 地圖說明）',
+        lblPhone: 'WhatsApp / 電話（含國碼）',
+        lblEmail: '聯絡信箱',
+        lblFx: '匯率參考（1 TWD = ? VND）',
+        lblPin: '後台登入 PIN 碼',
+        btnSaveSettings: '儲存店家設定',
+        gasTitle: '免費雲端後台串接（Google 試算表）',
+        btnSaveGas: '儲存並啟用串接',
+        btnCopyGas: '複製 Apps Script 程式碼',
+        guideTitle: '上架至 GitHub Pages 與 Google 地圖教學',
+        toastUpdated: '訂單已更新並同步雲端',
+        toastDelOrder: (id) => `已刪除訂單 ${id}`,
+        toastSvcSaved: '服務已儲存並同步雲端（手機重整即時生效）',
+        toastSetSaved: '店家設定已儲存並同步雲端',
+        toastLoginOk: '已登入商家後台',
+        toastPinErr: 'PIN 碼不正確（預設：8888）',
+      },
+      en: {
+        lockTitle: 'Admin Login',
+        lockSub: 'Enter admin PIN (default: 8888)',
+        pinPh: 'Enter PIN',
+        lockSubmit: 'Enter Admin Panel',
+        backShop: 'Back to Booking Page',
+        title: 'Admin Panel',
+        syncOk: 'Cloud sync enabled (PC & mobile synced)',
+        syncLocal: 'Local preview mode',
+        btnPushAll: 'Push Menu to Cloud',
+        btnSync: 'Pull from Cloud',
+        btnLogout: 'Lock & Exit',
+        tabOrders: 'Orders',
+        tabServices: 'Menu & Pricing',
+        tabSetup: 'GitHub & Google Setup',
+        kpiToday: "Today's Bookings",
+        kpiPending: 'Pending Orders',
+        kpiConfirmed: 'Confirmed',
+        kpiRevenue: 'Est. Revenue',
+        filterAll: 'All',
+        searchPh: 'Search name, phone, ID...',
+        btnExport: 'Export CSV',
+        emptyOrders: 'No matching orders found',
+        guestsUnit: 'guests',
+        prefLabel: 'Pref',
+        itemsLabel: 'Items: ',
+        noteLabel: 'Note: ',
+        statusPrefix: 'Status: ',
+        therapistPh: 'Assign staff (e.g. Anna)',
+        btnWaReply: 'Reply WhatsApp',
+        waReplyTpl: (o, store) => `Hello ${o.name}, this is ${store}. Your booking (${o.id}) on ${o.date} at ${o.time} for ${o.guests} guest(s) is confirmed. See you soon!`,
+        svcHint: 'Changes to services, duration, or pricing sync directly to customer phones.',
+        btnAddSvc: 'Add Service',
+        thSvc: 'Service',
+        thCat: 'Category',
+        thMin: 'Duration',
+        thPrice: 'Price (VND)',
+        thStatus: 'Status',
+        thAction: 'Actions',
+        minUnit: 'min',
+        activeOn: 'Active',
+        activeOff: 'Hidden',
+        btnEdit: 'Edit',
+        btnDel: 'Delete',
+        modalAddSvc: 'Add Service',
+        modalEditSvc: 'Edit Service',
+        lblCat: 'Category *',
+        lblMin: 'Duration (min) *',
+        lblPrice: 'Price (VND) *',
+        lblPop: 'Mark as Popular',
+        lblNameZh: 'Name (Chinese) *',
+        lblNameEn: 'Name (English)',
+        lblNameVi: 'Name (Vietnamese)',
+        lblDescZh: 'Description',
+        btnCancel: 'Cancel',
+        btnSaveSvc: 'Save Service',
+        setStoreTitle: 'Store Information',
+        lblStoreName: 'Store Name',
+        lblHours: 'Opening Hours',
+        lblAddress: 'Address',
+        lblPhone: 'WhatsApp / Phone',
+        lblEmail: 'Email',
+        lblFx: 'Exchange Rate (1 TWD = ? VND)',
+        lblPin: 'Admin PIN',
+        btnSaveSettings: 'Save Settings',
+        gasTitle: 'Google Sheets Cloud Sync',
+        btnSaveGas: 'Save URL',
+        btnCopyGas: 'Copy Apps Script Code',
+        guideTitle: 'GitHub Pages & Google Maps Guide',
+        toastUpdated: 'Order updated & synced',
+        toastDelOrder: (id) => `Deleted order ${id}`,
+        toastSvcSaved: 'Service saved & synced to cloud',
+        toastSetSaved: 'Settings saved & synced',
+        toastLoginOk: 'Signed in to Admin Panel',
+        toastPinErr: 'Wrong PIN (default: 8888)',
+      },
+      vi: {
+        lockTitle: 'Đăng nhập quản lý',
+        lockSub: 'Nhập mã PIN quản lý (mặc định: 8888)',
+        pinPh: 'Nhập mã PIN',
+        lockSubmit: 'Vào trang quản lý',
+        backShop: 'Quay lại trang đặt lịch',
+        title: 'Quản lý cửa hàng',
+        syncOk: 'Đã đồng bộ đám mây (Máy tính & điện thoại đồng bộ)',
+        syncLocal: 'Chế độ xem thử trên máy này',
+        btnPushAll: 'Đẩy bảng giá lên đám mây',
+        btnSync: 'Tải dữ liệu mới nhất',
+        btnLogout: 'Khóa & Thoát',
+        tabOrders: 'Quản lý đơn đặt lịch',
+        tabServices: 'Dịch vụ & Bảng giá',
+        tabSetup: 'Cài đặt GitHub & Google',
+        kpiToday: 'Đơn hẹn hôm nay',
+        kpiPending: 'Đơn chờ xác nhận',
+        kpiConfirmed: 'Đã xác nhận',
+        kpiRevenue: 'Doanh thu dự kiến',
+        filterAll: 'Tất cả',
+        searchPh: 'Tìm tên, SĐT, mã đơn...',
+        btnExport: 'Xuất CSV',
+        emptyOrders: 'Không có đơn đặt lịch phù hợp',
+        guestsUnit: 'khách',
+        prefLabel: 'Yêu cầu KTV',
+        itemsLabel: 'Dịch vụ: ',
+        noteLabel: 'Ghi chú: ',
+        statusPrefix: 'Trạng thái: ',
+        therapistPh: 'Phân công KTV (VD: Lan)',
+        btnWaReply: 'Nhắn WhatsApp',
+        waReplyTpl: (o, store) => `Xin chào ${o.name}, đây là ${store}. Chúng tôi đã xác nhận lịch hẹn của bạn (mã ${o.id}) vào lúc ${o.time} ngày ${o.date} cho ${o.guests} khách. Hẹn gặp bạn nhé!`,
+        svcHint: 'Thêm hoặc sửa tên dịch vụ, thời gian, giá tiền tại đây sẽ tự động đồng bộ sang điện thoại của khách.',
+        btnAddSvc: 'Thêm dịch vụ mới',
+        thSvc: 'Tên dịch vụ',
+        thCat: 'Danh mục',
+        thMin: 'Thời gian',
+        thPrice: 'Giá (VND)',
+        thStatus: 'Trạng thái',
+        thAction: 'Thao tác',
+        minUnit: 'phút',
+        activeOn: 'Đang mở',
+        activeOff: 'Tạm ẩn',
+        btnEdit: 'Sửa',
+        btnDel: 'Xóa',
+        modalAddSvc: 'Thêm dịch vụ mới',
+        modalEditSvc: 'Chỉnh sửa dịch vụ',
+        lblCat: 'Danh mục *',
+        lblMin: 'Số phút *',
+        lblPrice: 'Giá tiền (VND) *',
+        lblPop: 'Đánh dấu "Yêu thích"',
+        lblNameZh: 'Tên (Tiếng Trung) *',
+        lblNameEn: 'Tên (Tiếng Anh)',
+        lblNameVi: 'Tên (Tiếng Việt)',
+        lblDescZh: 'Mô tả dịch vụ',
+        btnCancel: 'Hủy',
+        btnSaveSvc: 'Lưu dịch vụ',
+        setStoreTitle: 'Thông tin cửa hàng',
+        lblStoreName: 'Tên cửa hàng',
+        lblHours: 'Giờ mở cửa',
+        lblAddress: 'Địa chỉ',
+        lblPhone: 'WhatsApp / SĐT',
+        lblEmail: 'Email',
+        lblFx: 'Tỷ giá (1 TWD = ? VND)',
+        lblPin: 'Mã PIN quản lý',
+        btnSaveSettings: 'Lưu thông tin',
+        gasTitle: 'Kết nối Google Sheets miễn phí',
+        btnSaveGas: 'Lưu đường dẫn',
+        btnCopyGas: 'Sao chép mã Apps Script',
+        guideTitle: 'Hướng dẫn gắn GitHub & Google Maps',
+        toastUpdated: 'Đã cập nhật đơn và đồng bộ',
+        toastDelOrder: (id) => `Đã xóa đơn ${id}`,
+        toastSvcSaved: 'Đã lưu dịch vụ và đồng bộ đám mây',
+        toastSetSaved: 'Đã lưu cài đặt và đồng bộ',
+        toastLoginOk: 'Đã đăng nhập trang quản lý',
+        toastPinErr: 'Sai mã PIN (mặc định: 8888)',
+      }
     };
 
     // Safe localStorage helpers
@@ -1018,6 +1264,18 @@
       return url.startsWith('https://script.google.com/') ? url : '';
     }
 
+    function showCloudDiag(msg) {
+      const banner = document.getElementById('cloud-diag-banner');
+      const txt = document.getElementById('cloud-diag-text');
+      if (!banner || !txt) return;
+      if (!msg) {
+        banner.classList.add('hidden');
+        return;
+      }
+      txt.textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
     async function pushToCloud(payload, silent = false) {
       const url = getGasUrl();
       if (!url) return false;
@@ -1025,6 +1283,8 @@
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
+          redirect: 'follow',
+          credentials: 'omit',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
@@ -1035,11 +1295,30 @@
       }
     }
 
+    async function pushAllToCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        showToast('尚未設定 Google 試算表網址', 'error');
+        return;
+      }
+      showToast('正在上傳目前價目表與店家設定至雲端...', 'info');
+      const cloudSettings = Object.assign({}, state.settings);
+      delete cloudSettings.gasUrl;
+      await pushToCloud({ action: 'saveServices', services: state.services }, true);
+      await pushToCloud({ action: 'saveSettings', settings: cloudSettings }, true);
+      setTimeout(() => syncAllFromCloud(true), 1200);
+    }
+
     async function loadPublicFromCloud() {
       const url = getGasUrl();
       if (!url) return;
       try {
-        const res = await fetch(`${url}?action=getPublic&_t=${Date.now()}`);
+        const res = await fetch(`${url}?action=getPublic&_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit',
+          cache: 'no-store'
+        });
         const data = await res.json();
         if (data && data.ok) {
           let updated = false;
@@ -1048,12 +1327,12 @@
             saveJSON(STORAGE_KEYS.services, state.services);
             updated = true;
           }
-          if (data.settings && typeof data.settings === 'object') {
+          if (data.settings && typeof data.settings === 'object' && Object.keys(data.settings).length > 0) {
             const keepPin = state.settings.adminPin;
             const keepGas = state.settings.gasUrl;
             state.settings = Object.assign({}, state.settings, data.settings);
             if (!data.settings.adminPin) state.settings.adminPin = keepPin;
-            if (!state.settings.gasUrl) state.settings.gasUrl = keepGas;
+            if (!data.settings.gasUrl) state.settings.gasUrl = keepGas;
             saveJSON(STORAGE_KEYS.settings, state.settings);
             updated = true;
           }
@@ -1064,7 +1343,7 @@
           }
         }
       } catch (err) {
-        // Silent fallback to local cache when offline or unconfigured
+        // Silent fallback on customer view
       }
     }
 
@@ -1078,36 +1357,63 @@
         return;
       }
       try {
-        const res = await fetch(`${url}?action=getAll&_t=${Date.now()}`);
+        const res = await fetch(`${url}?action=getAll&_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit',
+          cache: 'no-store'
+        });
         const data = await res.json();
-        if (data && data.ok) {
+        if (!data || !data.ok) {
+          showCloudDiag('⚠️ Google 試算表回傳格式異常，請確認已貼上最新版 google_apps_script_backend.gs 並以「新版本」重新部署。');
+          if (showMsg) showToast('雲端回傳格式異常，請檢查 Apps Script 版本', 'error');
+          return;
+        }
+        if (data.version !== 2 && !Array.isArray(data.services)) {
+          showCloudDiag('⚠️ 偵測到你的 Google Apps Script 還是「舊版 v1」（目前只同步訂單，尚未同步價目表與價格）！請複製新版 google_apps_script_backend.gs 貼上覆蓋，並點「部署 → 管理部署作業 → 編輯 → 版本選『新版本』→ 部署」。');
+          if (showMsg) showToast('偵測到 Apps Script 為舊版，尚未支援價目表同步', 'error');
           if (Array.isArray(data.orders)) {
             state.orders = data.orders;
             saveJSON(STORAGE_KEYS.orders, state.orders);
+            if (state.adminUnlocked) renderAdminOrders();
           }
-          if (Array.isArray(data.services) && data.services.length > 0) {
-            state.services = data.services;
-            saveJSON(STORAGE_KEYS.services, state.services);
+          return;
+        }
+
+        showCloudDiag('');
+        if (Array.isArray(data.orders)) {
+          state.orders = data.orders;
+          saveJSON(STORAGE_KEYS.orders, state.orders);
+        }
+        if (Array.isArray(data.services) && data.services.length > 0) {
+          state.services = data.services;
+          saveJSON(STORAGE_KEYS.services, state.services);
+        }
+        if (data.settings && typeof data.settings === 'object' && Object.keys(data.settings).length > 0) {
+          const keepGas = state.settings.gasUrl;
+          state.settings = Object.assign({}, state.settings, data.settings);
+          if (!data.settings.gasUrl) state.settings.gasUrl = keepGas;
+          saveJSON(STORAGE_KEYS.settings, state.settings);
+        }
+        applySettingsAndI18n();
+        renderServices();
+        renderCartUI();
+        if (state.adminUnlocked) {
+          renderAdminOrders();
+          renderAdminServices();
+          populateSettingsForm();
+        }
+        if (showMsg) {
+          const svcCount = Array.isArray(data.services) ? data.services.length : 0;
+          if (svcCount === 0) {
+            showCloudDiag('ℹ️ 雲端連線成功！但 Google 試算表的 Services（價目表）工作表目前是空的。請點上方綠色按鈕「上傳價目表到雲端」，手機就會立刻同步顯示！');
+            showToast('連線成功！請按「上傳價目表到雲端」完成首次同步', 'info');
+          } else {
+            showToast(`已同步雲端（${state.orders.length} 筆訂單、${svcCount} 項服務）`, 'success');
           }
-          if (data.settings && typeof data.settings === 'object') {
-            const keepGas = state.settings.gasUrl;
-            state.settings = Object.assign({}, state.settings, data.settings);
-            if (!data.settings.gasUrl) state.settings.gasUrl = keepGas;
-            saveJSON(STORAGE_KEYS.settings, state.settings);
-          }
-          applySettingsAndI18n();
-          renderServices();
-          renderCartUI();
-          if (state.adminUnlocked) {
-            renderAdminOrders();
-            renderAdminServices();
-            populateSettingsForm();
-          }
-          if (showMsg) showToast(`已同步雲端最新資料（${state.orders.length} 筆訂單、${state.services.length} 項服務）`, 'success');
-        } else if (showMsg) {
-          showToast('回傳格式不正確，請確認已貼上最新版 Apps Script 程式碼並重新部署', 'error');
         }
       } catch (err) {
+        showCloudDiag('⚠️ 無法連線到 Google 試算表。請確認 Apps Script 的「誰可以存取」已設為「所有人」。');
         if (showMsg) showToast('無法連線至 Google 試算表，請確認部署權限為「所有人」', 'error');
       }
     }
@@ -1250,6 +1556,67 @@
         const active = btn.dataset.lang === state.lang;
         btn.className = `lang-btn px-2 py-1 rounded-full transition ${active ? 'bg-spa-sage text-white font-semibold' : 'text-spa-muted hover:text-spa-ink'}`;
       });
+
+      // Translate Admin Panel
+      const a = ADMIN_I18N[state.lang] || ADMIN_I18N.zh;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('adm-lock-title', a.lockTitle);
+      setTxt('adm-lock-sub', a.lockSub);
+      const pinInp = document.getElementById('input-admin-pin');
+      if (pinInp) pinInp.placeholder = a.pinPh;
+      setTxt('adm-lock-submit', a.lockSubmit);
+      setTxt('btn-back-to-shop-from-lock', a.backShop);
+      setTxt('adm-title', `${s.storeName} ${a.title}`);
+      setTxt('adm-btn-push-all', a.btnPushAll);
+      setTxt('adm-btn-sync', a.btnSync);
+      setTxt('adm-btn-logout', a.btnLogout);
+      setTxt('adm-tab-lbl-orders', a.tabOrders);
+      setTxt('adm-tab-lbl-services', a.tabServices);
+      setTxt('adm-tab-lbl-setup', a.tabSetup);
+      setTxt('adm-kpi-lbl-today', a.kpiToday);
+      setTxt('adm-kpi-lbl-pending', a.kpiPending);
+      setTxt('adm-kpi-lbl-confirmed', a.kpiConfirmed);
+      setTxt('adm-kpi-lbl-revenue', a.kpiRevenue);
+      const searchInp = document.getElementById('input-order-search');
+      if (searchInp) searchInp.placeholder = a.searchPh;
+      setTxt('adm-btn-export', a.btnExport);
+      setTxt('adm-svc-hint', a.svcHint);
+      setTxt('adm-btn-add-svc', a.btnAddSvc);
+      setTxt('adm-th-svc', a.thSvc);
+      setTxt('adm-th-cat', a.thCat);
+      setTxt('adm-th-min', a.thMin);
+      setTxt('adm-th-price', a.thPrice);
+      setTxt('adm-th-status', a.thStatus);
+      setTxt('adm-th-action', a.thAction);
+      setTxt('adm-set-store-title', a.setStoreTitle);
+      setTxt('adm-lbl-store-name', a.lblStoreName);
+      setTxt('adm-lbl-hours', a.lblHours);
+      setTxt('adm-lbl-address', a.lblAddress);
+      setTxt('adm-lbl-phone', a.lblPhone);
+      setTxt('adm-lbl-email', a.lblEmail);
+      setTxt('adm-lbl-fx', a.lblFx);
+      setTxt('adm-lbl-pin', a.lblPin);
+      setTxt('btn-save-settings', a.btnSaveSettings);
+      setTxt('adm-gas-title', a.gasTitle);
+      setTxt('btn-save-gas-url', a.btnSaveGas);
+      setTxt('adm-btn-copy-gas', a.btnCopyGas);
+      setTxt('adm-guide-title', a.guideTitle);
+      setTxt('adm-svc-lbl-cat', a.lblCat);
+      setTxt('adm-svc-lbl-min', a.lblMin);
+      setTxt('adm-svc-lbl-price', a.lblPrice);
+      setTxt('adm-svc-lbl-pop', a.lblPop);
+      setTxt('adm-svc-lbl-nzh', a.lblNameZh);
+      setTxt('adm-svc-lbl-nen', a.lblNameEn);
+      setTxt('adm-svc-lbl-nvi', a.lblNameVi);
+      setTxt('adm-svc-lbl-dzh', a.lblDescZh);
+      setTxt('btn-cancel-service-modal', a.btnCancel);
+      setTxt('adm-btn-save-svc', a.btnSaveSvc);
+      // Order filter chips
+      document.querySelectorAll('.order-filter-btn').forEach(btn => {
+        const st = btn.dataset.status;
+        btn.textContent = st === 'all' ? a.filterAll : getStatusLabel(st);
+      });
+      if (state.adminUnlocked) updateSyncBadge();
     }
 
     // ==================== RENDER: CUSTOMER MENU ====================
@@ -1528,12 +1895,13 @@
 
     function updateSyncBadge() {
       const el = document.getElementById('sync-status-badge');
+      const a = ADMIN_I18N[state.lang] || ADMIN_I18N.zh;
       if (getGasUrl()) {
         el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>已啟用跨裝置雲端同步（電腦／手機同步）</span>`;
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${escapeHtml(a.syncOk)}</span>`;
       } else {
         el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>本機預覽模式（可至「串接設定」啟用跨裝置同步）</span>`;
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${escapeHtml(a.syncLocal)}</span>`;
       }
     }
 
@@ -1580,16 +1948,21 @@
       });
 
       const container = document.getElementById('admin-orders-list');
+      const a = ADMIN_I18N[state.lang] || ADMIN_I18N.zh;
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-spa-stone p-10 text-center text-sm text-spa-muted">目前沒有符合條件的預約訂單</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-spa-stone p-10 text-center text-sm text-spa-muted">${escapeHtml(a.emptyOrders)}</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(o => {
         const meta = STATUS_META[o.status] || STATUS_META.pending;
-        const itemSummary = (o.items || []).map(i => `${i.name} ×${i.qty} (${i.duration}分)`).join('、');
+        const itemSummary = (o.items || []).map(i => {
+          const matchedSvc = state.services.find(s => s.id === i.id);
+          const nm = matchedSvc ? getServiceName(matchedSvc) : i.name;
+          return `${nm} ×${i.qty} (${i.duration} ${a.minUnit})`;
+        }).join('、');
         const guestWa = cleanPhoneForWa(o.phone);
-        const replyMsg = `您好 ${o.name}，這裡是 ${state.settings.storeName}。已收到您的預約（單號 ${o.id}，${o.date} ${o.time}，共 ${o.guests} 位），為您確認預約成功，期待您的光臨！`;
+        const replyMsg = a.waReplyTpl(o, state.settings.storeName);
 
         return `
           <div class="bg-white rounded-2xl border border-spa-stone p-4 sm:p-5 shadow-sm space-y-3">
@@ -1597,35 +1970,35 @@
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-bold text-sm text-spa-ink">${escapeHtml(o.id)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.cls}">${meta.label}</span>
-                  <span class="text-xs text-spa-muted">${escapeHtml(o.date)} ${escapeHtml(o.time)} · ${o.guests} 位</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.cls}">${escapeHtml(getStatusLabel(o.status))}</span>
+                  <span class="text-xs text-spa-muted">${escapeHtml(o.date)} ${escapeHtml(o.time)} · ${o.guests} ${escapeHtml(a.guestsUnit)}</span>
                 </div>
                 <div class="text-sm font-semibold text-spa-ink mt-1">${escapeHtml(o.name)} <span class="font-normal text-xs text-spa-muted">· ${escapeHtml(o.phone)}</span></div>
               </div>
               <div class="text-right">
                 <div class="font-bold text-base text-spa-sage">${formatVND(o.totalPrice)}</div>
-                <div class="text-[11px] text-spa-muted">偏好：${escapeHtml(o.therapistPref || '不指定')}</div>
+                <div class="text-[11px] text-spa-muted">${escapeHtml(a.prefLabel)}: ${escapeHtml(o.therapistPref || '—')}</div>
               </div>
             </div>
 
             <div class="bg-spa-cream rounded-xl p-3 text-xs space-y-1">
-              <div><span class="text-spa-muted">項目：</span><span class="font-medium text-spa-ink">${escapeHtml(itemSummary)}</span></div>
-              ${o.note ? `<div><span class="text-spa-muted">備註：</span><span class="text-spa-ink">${escapeHtml(o.note)}</span></div>` : ''}
+              <div><span class="text-spa-muted">${escapeHtml(a.itemsLabel)}</span><span class="font-medium text-spa-ink">${escapeHtml(itemSummary)}</span></div>
+              ${o.note ? `<div><span class="text-spa-muted">${escapeHtml(a.noteLabel)}</span><span class="text-spa-ink">${escapeHtml(o.note)}</span></div>` : ''}
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex flex-wrap items-center gap-2">
                 <select data-order-status="${o.id}" class="px-2.5 py-1.5 rounded-xl border border-spa-stone bg-white text-xs font-medium">
-                  <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>狀態：待確認</option>
-                  <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>狀態：已確認</option>
-                  <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>狀態：已完成</option>
-                  <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>狀態：已取消</option>
+                  <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>${escapeHtml(a.statusPrefix + getStatusLabel('pending'))}</option>
+                  <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>${escapeHtml(a.statusPrefix + getStatusLabel('confirmed'))}</option>
+                  <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>${escapeHtml(a.statusPrefix + getStatusLabel('completed'))}</option>
+                  <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>${escapeHtml(a.statusPrefix + getStatusLabel('cancelled'))}</option>
                 </select>
-                <input data-order-therapist="${o.id}" type="text" value="${escapeHtml(o.assignedTherapist || '')}" placeholder="指派師父（如：師父 A）" class="px-2.5 py-1.5 rounded-xl border border-spa-stone text-xs w-36 sm:w-44" />
+                <input data-order-therapist="${o.id}" type="text" value="${escapeHtml(o.assignedTherapist || '')}" placeholder="${escapeHtml(a.therapistPh)}" class="px-2.5 py-1.5 rounded-xl border border-spa-stone text-xs w-40 sm:w-48" />
               </div>
               <div class="flex items-center gap-1.5">
-                ${guestWa ? `<a href="https://wa.me/${guestWa}?text=${encodeURIComponent(replyMsg)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp 回覆</span></a>` : ''}
-                <button data-order-del="${o.id}" class="p-1.5 rounded-xl border border-spa-stone text-spa-muted hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition" title="刪除訂單">
+                ${guestWa ? `<a href="https://wa.me/${guestWa}?text=${encodeURIComponent(replyMsg)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>${escapeHtml(a.btnWaReply)}</span></a>` : ''}
+                <button data-order-del="${o.id}" class="p-1.5 rounded-xl border border-spa-stone text-spa-muted hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition" title="${escapeHtml(a.btnDel)}">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -1672,7 +2045,7 @@
       const headers = ['訂單編號', '狀態', '預約日期', '時段', '人數', '姓名', '電話/WhatsApp', '項目', '分鐘數', '總金額(VND)', '指派師父', '偏好', '備註'];
       const rows = state.orders.map(o => [
         o.id,
-        (STATUS_META[o.status] || {}).label || o.status,
+        getStatusLabel(o.status),
         o.date,
         o.time,
         o.guests,
@@ -1701,27 +2074,30 @@
     // ==================== ADMIN: SERVICES ====================
     function renderAdminServices() {
       const tbody = document.getElementById('admin-services-tbody');
+      const a = ADMIN_I18N[state.lang] || ADMIN_I18N.zh;
       tbody.innerHTML = state.services.map(svc => {
         const cat = CATEGORIES.find(c => c.id === svc.category);
+        const primaryName = getServiceName(svc);
+        const subName = state.lang === 'vi' ? (svc.name.zh || svc.name.en || '') : (svc.name.vi || svc.name.en || '');
         return `
           <tr class="hover:bg-spa-cream/50 transition">
             <td class="px-4 py-3">
-              <div class="font-semibold text-spa-ink">${escapeHtml(svc.name.zh)}</div>
-              <div class="text-[11px] text-spa-muted truncate max-w-xs">${escapeHtml(svc.name.en || '')}</div>
+              <div class="font-semibold text-spa-ink">${escapeHtml(primaryName)}</div>
+              <div class="text-[11px] text-spa-muted truncate max-w-xs">${escapeHtml(subName)}</div>
             </td>
-            <td class="px-3 py-3 text-xs">${escapeHtml(cat ? cat.zh : svc.category)}</td>
-            <td class="px-3 py-3 font-medium">${svc.duration} 分</td>
+            <td class="px-3 py-3 text-xs">${escapeHtml(cat ? (cat[state.lang] || cat.zh) : svc.category)}</td>
+            <td class="px-3 py-3 font-medium">${svc.duration} ${escapeHtml(a.minUnit)}</td>
             <td class="px-3 py-3 font-semibold text-spa-sage">${formatVND(svc.price)}</td>
             <td class="px-3 py-3">
               <button data-svc-toggle="${svc.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
                 svc.active !== false
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : 'bg-slate-100 text-slate-500 border-slate-200'
-              }">${svc.active !== false ? '上架中' : '已下架'}</button>
+              }">${svc.active !== false ? escapeHtml(a.activeOn) : escapeHtml(a.activeOff)}</button>
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-              <button data-svc-edit="${svc.id}" class="px-2.5 py-1 rounded-lg border border-spa-stone hover:bg-spa-sand text-xs font-medium">編輯</button>
-              <button data-svc-del="${svc.id}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium">刪除</button>
+              <button data-svc-edit="${svc.id}" class="px-2.5 py-1 rounded-lg border border-spa-stone hover:bg-spa-sand text-xs font-medium">${escapeHtml(a.btnEdit)}</button>
+              <button data-svc-del="${svc.id}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium">${escapeHtml(a.btnDel)}</button>
             </td>
           </tr>
         `;
@@ -1763,7 +2139,7 @@
       if (id) {
         const svc = state.services.find(s => s.id === id);
         if (!svc) return;
-        document.getElementById('service-modal-title').textContent = '編輯服務項目';
+        document.getElementById('service-modal-title').textContent = (ADMIN_I18N[state.lang] || ADMIN_I18N.zh).modalEditSvc;
         document.getElementById('svc-id').value = svc.id;
         document.getElementById('svc-category').value = svc.category;
         document.getElementById('svc-duration').value = svc.duration;
@@ -1774,7 +2150,7 @@
         document.getElementById('svc-name-vi').value = svc.name.vi || '';
         document.getElementById('svc-desc-zh').value = svc.desc.zh || '';
       } else {
-        document.getElementById('service-modal-title').textContent = '新增服務項目';
+        document.getElementById('service-modal-title').textContent = (ADMIN_I18N[state.lang] || ADMIN_I18N.zh).modalAddSvc;
         document.getElementById('svc-id').value = '';
       }
       modal.classList.remove('hidden');
@@ -1919,6 +2295,7 @@ function doGet(e) {
     result.services = readServices();
     result.settings = readSettings(true);
   }
+  result.version = 2;
   return ContentService.createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -2018,6 +2395,10 @@ function doPost(e) {
           renderCategories();
           renderServices();
           renderCartUI();
+          if (state.view === 'admin' && state.adminUnlocked) {
+            renderAdminOrders();
+            renderAdminServices();
+          }
         });
       });
 
@@ -2087,7 +2468,9 @@ function doPost(e) {
         renderAdminOrders();
       });
       document.getElementById('btn-export-csv').addEventListener('click', exportOrdersCSV);
+      document.getElementById('btn-admin-push-all').addEventListener('click', pushAllToCloud);
       document.getElementById('btn-admin-refresh-sync').addEventListener('click', syncOrdersFromCloud);
+      document.getElementById('btn-diag-goto-setup').addEventListener('click', () => switchAdminTab('setup'));
 
       // Service modal
       document.getElementById('btn-open-service-modal').addEventListener('click', () => openServiceModal(null));
