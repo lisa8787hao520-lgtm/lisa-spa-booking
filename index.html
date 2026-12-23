@@ -441,7 +441,7 @@
               <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
               <span id="adm-gas-title">免費雲端後台串接（Google 試算表）</span>
             </h3>
-            <p class="text-xs text-spa-muted leading-relaxed">
+            <p id="adm-gas-desc" class="text-xs text-spa-muted leading-relaxed">
               GitHub Pages 本身為靜態網頁。貼上免費的 <strong>Google Apps Script 網頁應用程式網址</strong> 後，所有從客人手機送出的預約單，都會即時寫入您的 Google 試算表並同步顯示在這個後台。
             </p>
             <div>
@@ -455,11 +455,11 @@
                 <span id="adm-btn-copy-gas">複製 Apps Script 程式碼</span>
               </button>
             </div>
-            <div class="bg-spa-cream rounded-xl border border-spa-stone p-3 text-[11px] text-spa-muted space-y-1">
-              <div class="font-semibold text-spa-ink">3 分鐘啟用步驟：</div>
-              <div>1. 新增一份空白 Google 試算表，點選「擴充功能 → Apps Script」。</div>
-              <div>2. 點擊上方「複製 Apps Script 程式碼」並貼上取代原有內容後儲存。</div>
-              <div>3. 點選「部署 → 新增部署作業 → 網頁應用程式」，誰可以存取選「<strong>所有人</strong>」，複製產生的 URL 貼回上方欄位即可。</div>
+            <div id="adm-gas-steps-box" class="bg-spa-cream rounded-xl border border-spa-stone p-3 text-[11px] text-spa-muted space-y-1">
+              <div id="adm-gas-steps-title" class="font-semibold text-spa-ink">3 分鐘啟用步驟：</div>
+              <div id="adm-gas-step-1">1. 新增一份空白 Google 試算表，點選「擴充功能 → Apps Script」。</div>
+              <div id="adm-gas-step-2">2. 點擊上方「複製 Apps Script 程式碼」並貼上取代原有內容後儲存。</div>
+              <div id="adm-gas-step-3">3. 點選「部署 → 新增部署作業 → 網頁應用程式」，誰可以存取選「所有人」，複製產生的 URL 貼回上方欄位即可。</div>
             </div>
           </div>
         </div>
@@ -472,20 +472,20 @@
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-spa-cream border border-spa-stone/80">
-              <div class="font-bold text-spa-sage mb-1">步驟 1：建立倉庫</div>
-              <p class="text-spa-muted leading-relaxed">登入 GitHub，按 New 建立公開（Public）Repository，例如命名為 <code>lisa-spa-booking</code>。</p>
+              <div id="adm-gh-1-t" class="font-bold text-spa-sage mb-1">步驟 1：建立倉庫</div>
+              <p id="adm-gh-1-d" class="text-spa-muted leading-relaxed">登入 GitHub，按 New 建立公開（Public）Repository，例如命名為 lisa-spa-booking。</p>
             </div>
             <div class="p-3.5 rounded-xl bg-spa-cream border border-spa-stone/80">
-              <div class="font-bold text-spa-sage mb-1">步驟 2：上傳網頁</div>
-              <p class="text-spa-muted leading-relaxed">將下載的 <code>index.html</code> 直接上傳（Add file → Upload files）並按 Commit changes。</p>
+              <div id="adm-gh-2-t" class="font-bold text-spa-sage mb-1">步驟 2：上傳網頁</div>
+              <p id="adm-gh-2-d" class="text-spa-muted leading-relaxed">將下載的 index.html 直接上傳（Add file → Upload files）並按 Commit changes。</p>
             </div>
             <div class="p-3.5 rounded-xl bg-spa-cream border border-spa-stone/80">
-              <div class="font-bold text-spa-sage mb-1">步驟 3：開啟網址</div>
-              <p class="text-spa-muted leading-relaxed">進入 Settings → Pages，Branch 選 <code>main</code> 並 Save。約 1 分鐘後即可獲得您的專屬免費 HTTPS 網址。</p>
+              <div id="adm-gh-3-t" class="font-bold text-spa-sage mb-1">步驟 3：開啟網址</div>
+              <p id="adm-gh-3-d" class="text-spa-muted leading-relaxed">進入 Settings → Pages，Branch 選 main 並 Save。約 1 分鐘後即可獲得您的專屬免費 HTTPS 網址。</p>
             </div>
             <div class="p-3.5 rounded-xl bg-spa-cream border border-spa-stone/80">
-              <div class="font-bold text-spa-sage mb-1">步驟 4：綁定地圖</div>
-              <p class="text-spa-muted leading-relaxed">前往「Google 商家檔案」，點選「預訂」或「編輯商家資訊 → 網站」，貼上 GitHub Pages 網址即可讓客人直接預約。</p>
+              <div id="adm-gh-4-t" class="font-bold text-spa-sage mb-1">步驟 4：綁定地圖</div>
+              <p id="adm-gh-4-d" class="text-spa-muted leading-relaxed">前往「Google 商家檔案」，點選「預訂」或「編輯商家資訊 → 網站」，貼上 GitHub Pages 網址即可讓客人直接預約。</p>
             </div>
           </div>
         </div>
@@ -706,9 +706,9 @@
       address: 'Grand World, VH 56, Đặc khu, Phú Quốc (Vin Holidays Fiesta 大門正對面)',
       phone: '+84 978 003 115',
       email: 'lisa8787hao520@gmail.com',
-      hours: '09:00 – 23:00',
+      hours: '10:00 – 24:00',
       fxVndPerTwd: 790,
-      adminPin: '8888',
+      adminPin: '111278',
       gasUrl: '',
     };
 
@@ -1000,7 +1000,7 @@
     const ADMIN_I18N = {
       zh: {
         lockTitle: '商家後台登入',
-        lockSub: '請輸入後台管理 PIN 碼（預設密碼：8888）',
+        lockSub: '請輸入後台管理 PIN 碼',
         pinPh: '輸入 PIN 碼',
         lockSubmit: '進入後台管理',
         backShop: '返回客人預約畫面',
@@ -1067,16 +1067,25 @@
         btnSaveGas: '儲存並啟用串接',
         btnCopyGas: '複製 Apps Script 程式碼',
         guideTitle: '上架至 GitHub Pages 與 Google 地圖教學',
+        gasDesc: 'GitHub Pages 本身為靜態網頁。貼上免費的 Google Apps Script 網頁應用程式網址後，所有從客人手機送出的預約單，都會即時寫入您的 Google 試算表並同步顯示在這個後台。',
+        gasStepsTitle: '3 分鐘啟用步驟：',
+        gasStep1: '1. 新增一份空白 Google 試算表，點選「擴充功能 → Apps Script」。',
+        gasStep2: '2. 點擊上方「複製 Apps Script 程式碼」並貼上取代原有內容後儲存。',
+        gasStep3: '3. 點選「部署 → 新增部署作業 → 網頁應用程式」，誰可以存取選「所有人」，複製產生的 URL 貼回上方欄位即可。',
+        gh1t: '步驟 1：建立倉庫', gh1d: '登入 GitHub，按 New 建立公開（Public）Repository，例如命名為 lisa-spa-booking。',
+        gh2t: '步驟 2：上傳網頁', gh2d: '將下載的 index.html 直接上傳（Add file → Upload files）並按 Commit changes。',
+        gh3t: '步驟 3：開啟網址', gh3d: '進入 Settings → Pages，Branch 選 main 並 Save。約 1 分鐘後即可獲得您的專屬免費 HTTPS 網址。',
+        gh4t: '步驟 4：綁定地圖', gh4d: '前往「Google 商家檔案」，點選「預訂」或「編輯商家資訊 → 網站」，貼上 GitHub Pages 網址即可讓客人直接預約。',
         toastUpdated: '訂單已更新並同步雲端',
         toastDelOrder: (id) => `已刪除訂單 ${id}`,
         toastSvcSaved: '服務已儲存並同步雲端（手機重整即時生效）',
         toastSetSaved: '店家設定已儲存並同步雲端',
         toastLoginOk: '已登入商家後台',
-        toastPinErr: 'PIN 碼不正確（預設：8888）',
+        toastPinErr: 'PIN 碼不正確',
       },
       en: {
         lockTitle: 'Admin Login',
-        lockSub: 'Enter admin PIN (default: 8888)',
+        lockSub: 'Enter admin PIN',
         pinPh: 'Enter PIN',
         lockSubmit: 'Enter Admin Panel',
         backShop: 'Back to Booking Page',
@@ -1143,16 +1152,25 @@
         btnSaveGas: 'Save URL',
         btnCopyGas: 'Copy Apps Script Code',
         guideTitle: 'GitHub Pages & Google Maps Guide',
+        gasDesc: 'GitHub Pages hosts static files. Paste your free Google Apps Script Web App URL to sync orders, menu pricing, and store settings in real time across all devices.',
+        gasStepsTitle: '3-Minute Setup:',
+        gasStep1: '1. Create a blank Google Sheet and open Extensions → Apps Script.',
+        gasStep2: '2. Click "Copy Apps Script Code" above, replace the code, and save.',
+        gasStep3: '3. Deploy → New deployment → Web app, set access to "Anyone", and paste the URL above.',
+        gh1t: 'Step 1: Create Repo', gh1d: 'Sign in to GitHub and create a Public repository (e.g. lisa-spa-booking).',
+        gh2t: 'Step 2: Upload HTML', gh2d: 'Upload index.html (Add file → Upload files) and click Commit changes.',
+        gh3t: 'Step 3: Enable Pages', gh3d: 'Go to Settings → Pages, choose Branch: main, and click Save.',
+        gh4t: 'Step 4: Link to Maps', gh4d: 'Open Google Business Profile and paste your GitHub Pages URL in Website or Bookings.',
         toastUpdated: 'Order updated & synced',
         toastDelOrder: (id) => `Deleted order ${id}`,
         toastSvcSaved: 'Service saved & synced to cloud',
         toastSetSaved: 'Settings saved & synced',
         toastLoginOk: 'Signed in to Admin Panel',
-        toastPinErr: 'Wrong PIN (default: 8888)',
+        toastPinErr: 'Wrong PIN',
       },
       vi: {
         lockTitle: 'Đăng nhập quản lý',
-        lockSub: 'Nhập mã PIN quản lý (mặc định: 8888)',
+        lockSub: 'Nhập mã PIN quản lý',
         pinPh: 'Nhập mã PIN',
         lockSubmit: 'Vào trang quản lý',
         backShop: 'Quay lại trang đặt lịch',
@@ -1219,12 +1237,21 @@
         btnSaveGas: 'Lưu đường dẫn',
         btnCopyGas: 'Sao chép mã Apps Script',
         guideTitle: 'Hướng dẫn gắn GitHub & Google Maps',
+        gasDesc: 'GitHub Pages là web tĩnh. Dán đường dẫn Google Apps Script miễn phí để đồng bộ đơn đặt lịch, bảng giá và cài đặt theo thời gian thực trên mọi điện thoại và máy tính.',
+        gasStepsTitle: '3 bước kích hoạt nhanh:',
+        gasStep1: '1. Tạo bảng tính Google Sheets mới → Tiện ích mở rộng → Apps Script.',
+        gasStep2: '2. Nhấn "Sao chép mã Apps Script" ở trên, dán đè vào mã cũ và lưu lại.',
+        gasStep3: '3. Triển khai → Tùy chọn triển khai mới → Ứng dụng web, chọn quyền truy cập "Bất kỳ ai", rồi dán URL vào ô trên.',
+        gh1t: 'Bước 1: Tạo kho mã', gh1d: 'Đăng nhập GitHub, tạo Repository công khai (Public), ví dụ: lisa-spa-booking.',
+        gh2t: 'Bước 2: Tải lên file', gh2d: 'Tải file index.html lên (Add file → Upload files) và nhấn Commit changes.',
+        gh3t: 'Bước 3: Bật trang web', gh3d: 'Vào Settings → Pages, chọn Branch là main rồi nhấn Save để lấy link HTTPS miễn phí.',
+        gh4t: 'Bước 4: Gắn Google Maps', gh4d: 'Mở Trang doanh nghiệp Google, dán link GitHub Pages vào mục Trang web hoặc Đặt lịch.',
         toastUpdated: 'Đã cập nhật đơn và đồng bộ',
         toastDelOrder: (id) => `Đã xóa đơn ${id}`,
         toastSvcSaved: 'Đã lưu dịch vụ và đồng bộ đám mây',
         toastSetSaved: 'Đã lưu cài đặt và đồng bộ',
         toastLoginOk: 'Đã đăng nhập trang quản lý',
-        toastPinErr: 'Sai mã PIN (mặc định: 8888)',
+        toastPinErr: 'Sai mã PIN',
       }
     };
 
@@ -1601,6 +1628,19 @@
       setTxt('btn-save-gas-url', a.btnSaveGas);
       setTxt('adm-btn-copy-gas', a.btnCopyGas);
       setTxt('adm-guide-title', a.guideTitle);
+      setTxt('adm-gas-desc', a.gasDesc);
+      setTxt('adm-gas-steps-title', a.gasStepsTitle);
+      setTxt('adm-gas-step-1', a.gasStep1);
+      setTxt('adm-gas-step-2', a.gasStep2);
+      setTxt('adm-gas-step-3', a.gasStep3);
+      setTxt('adm-gh-1-t', a.gh1t);
+      setTxt('adm-gh-1-d', a.gh1d);
+      setTxt('adm-gh-2-t', a.gh2t);
+      setTxt('adm-gh-2-d', a.gh2d);
+      setTxt('adm-gh-3-t', a.gh3t);
+      setTxt('adm-gh-3-d', a.gh3d);
+      setTxt('adm-gh-4-t', a.gh4t);
+      setTxt('adm-gh-4-d', a.gh4d);
       setTxt('adm-svc-lbl-cat', a.lblCat);
       setTxt('adm-svc-lbl-min', a.lblMin);
       setTxt('adm-svc-lbl-price', a.lblPrice);
