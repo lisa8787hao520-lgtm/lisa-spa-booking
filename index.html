@@ -645,22 +645,22 @@
               <option value="nail">美甲護理</option>
             </select>
           </div>
-          <div>
-            <label id="adm-svc-lbl-min" class="block text-spa-muted mb-1">分鐘數 *</label>
-            <input id="svc-duration" type="number" min="15" step="5" required placeholder="60" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label id="adm-svc-lbl-price" class="block text-spa-muted mb-1">價格 (VND) *</label>
-            <input id="svc-price" type="number" min="0" step="10000" required placeholder="350000" class="w-full px-3 py-2 rounded-xl border border-spa-stone" />
-          </div>
           <div class="flex items-end pb-2">
             <label class="inline-flex items-center gap-2 cursor-pointer">
               <input id="svc-popular" type="checkbox" class="accent-spa-gold w-4 h-4 rounded" />
               <span id="adm-svc-lbl-pop" class="font-medium text-spa-ink">標記為「人氣推薦」</span>
             </label>
           </div>
+        </div>
+        <div class="bg-spa-cream rounded-xl border border-spa-stone p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label id="adm-svc-lbl-variants" class="font-semibold text-spa-ink">時長與價格選項（可設多組）*</label>
+            <button type="button" id="btn-add-variant-row" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-spa-sage hover:bg-spa-sageDark text-white text-[11px] font-semibold transition">
+              <i data-lucide="plus" class="w-3 h-3"></i>
+              <span id="adm-btn-add-var">新增時長</span>
+            </button>
+          </div>
+          <div id="svc-variants-list" class="space-y-2"></div>
         </div>
         <div>
           <label id="adm-svc-lbl-nzh" class="block text-spa-muted mb-1">名稱（繁體中文）*</label>
@@ -729,16 +729,10 @@
         desc: { zh: '包含臉部清潔、熱敷、肩頸放鬆、香茅柚皮溫水洗髮與吹整。', en: 'Facial cleanse, warm towel, neck & shoulder massage, herbal wash & blow dry.', vi: 'Rửa mặt, chườm ấm, massage cổ vai gáy, gội thảo dược và sấy tóc.' },
         duration: 60,
         price: 350000,
-        popular: true,
-        active: true
-      },
-      {
-        id: 'svc-2',
-        category: 'hair',
-        name: { zh: '皇家豪華越式洗髮（含耳燭/敷臉）', en: 'Royal Hair Wash & Spa Ritual', vi: 'Gội đầu Hoàng gia (90 phút)' },
-        desc: { zh: '深度頭皮護理、頭部經絡舒壓、天然保濕面膜、肩頸與手部按摩。', en: 'Deep scalp detox, meridian head massage, hydrating mask, shoulder & arm massage.', vi: 'Chăm sóc da đầu chuyên sâu, đắp mặt nạ, massage cổ vai gáy và tay.' },
-        duration: 90,
-        price: 490000,
+        variants: [
+          { duration: 60, price: 350000 },
+          { duration: 90, price: 490000 }
+        ],
         popular: true,
         active: true
       },
@@ -747,19 +741,14 @@
         category: 'foot',
         name: { zh: '足部草本泡腳＋腳底穴道按摩', en: 'Herbal Soak & Foot Reflexology', vi: 'Ngâm chân thảo dược & Massage chân' },
         desc: { zh: '溫熱海鹽草本足浴，針對足底穴位按壓，舒緩整日步行酸痛。', en: 'Warm herbal foot soak followed by pressure-point reflexology to relieve fatigue.', vi: 'Ngâm chân thảo dược ấm kết hợp bấm huyệt giúp giảm mỏi chân.' },
-        duration: 60,
-        price: 300000,
-        popular: false,
-        active: true
-      },
-      {
-        id: 'svc-4',
-        category: 'foot',
-        name: { zh: '深度腳底按摩＋肩頸放鬆', en: 'Deep Foot & Shoulder Relief', vi: 'Massage chân & Cổ vai gáy (90 phút)' },
-        desc: { zh: '足浴、小腿與腳底舒筋按摩，加長上半身肩頸與頭部放鬆時間。', en: 'Extended calf and foot reflexology plus upper back, neck, and head release.', vi: 'Chuyên sâu chân, bắp chân kết hợp thư giãn cổ vai gáy và đầu.' },
-        duration: 90,
-        price: 420000,
-        popular: false,
+        duration: 30,
+        price: 200000,
+        variants: [
+          { duration: 30, price: 200000 },
+          { duration: 60, price: 300000 },
+          { duration: 90, price: 420000 }
+        ],
+        popular: true,
         active: true
       },
       {
@@ -769,17 +758,12 @@
         desc: { zh: '可選天然薰衣草或檸檬草精油，柔中帶勁的推拿放鬆全身肌肉。', en: 'Gentle to medium-pressure strokes with natural lavender or lemongrass essential oil.', vi: 'Tinh dầu thiên nhiên kết hợp động tác xoa bóp giúp thư giãn toàn thân.' },
         duration: 60,
         price: 400000,
+        variants: [
+          { duration: 60, price: 400000 },
+          { duration: 90, price: 550000 },
+          { duration: 120, price: 700000 }
+        ],
         popular: true,
-        active: true
-      },
-      {
-        id: 'svc-6',
-        category: 'body',
-        name: { zh: '全身深層紓壓按摩（泰式/精油可選）', en: 'Full Body Deep Relaxation', vi: 'Massage toàn thân chuyên sâu (90 phút)' },
-        desc: { zh: '90 分鐘完整覆蓋背、腰、腿、肩頸與頭部，可依個人偏好調整力道。', en: 'Full 90-minute treatment covering back, waist, legs, neck, and scalp.', vi: '90 phút chăm sóc toàn thân từ lưng, chân đến cổ vai gáy.' },
-        duration: 90,
-        price: 550000,
-        popular: false,
         active: true
       },
       {
@@ -787,8 +771,12 @@
         category: 'hotstone',
         name: { zh: '熱石玄武岩能量全身芳療', en: 'Hot Stone Body Therapy', vi: 'Massage body đá nóng' },
         desc: { zh: '溫熱火山玄武岩沿著背部經絡滑推，深層暖身並釋放緊繃壓力。', en: 'Smooth heated basalt stones glide along energy lines to melt deep muscle tension.', vi: 'Đá nóng bazan giúp giữ ấm cơ thể và giải tỏa căng cơ sâu.' },
-        duration: 90,
-        price: 600000,
+        duration: 60,
+        price: 480000,
+        variants: [
+          { duration: 60, price: 480000 },
+          { duration: 90, price: 600000 }
+        ],
         popular: true,
         active: true
       },
@@ -799,6 +787,9 @@
         desc: { zh: '修剪甲型、去死皮護理、指緣油保養與持久光澤單色凝膠。', en: 'Nail shaping, cuticle care, nourishing oil, and glossy single-color gel polish.', vi: 'Cắt da, tạo form móng, dưỡng viền và sơn gel màu trơn.' },
         duration: 60,
         price: 280000,
+        variants: [
+          { duration: 60, price: 280000 }
+        ],
         popular: false,
         active: true
       },
@@ -809,6 +800,9 @@
         desc: { zh: '足部軟化角質、去死皮修整、保濕敷膜與單色凝膠上色。', en: 'Callus softening, gentle exfoliation, nail care, and lasting gel polish.', vi: 'Chà gót chân, cắt da, dưỡng ẩm và sơn gel bền màu.' },
         duration: 75,
         price: 350000,
+        variants: [
+          { duration: 75, price: 350000 }
+        ],
         popular: false,
         active: true
       }
@@ -1045,6 +1039,8 @@
         modalAddSvc: '新增服務項目',
         modalEditSvc: '編輯服務項目',
         lblCat: '分類 *',
+        lblVariants: '時長與價格選項（可設多組）*',
+        btnAddVar: '新增時長',
         lblMin: '分鐘數 *',
         lblPrice: '價格 (VND) *',
         lblPop: '標記為「人氣推薦」',
@@ -1130,6 +1126,8 @@
         modalAddSvc: 'Add Service',
         modalEditSvc: 'Edit Service',
         lblCat: 'Category *',
+        lblVariants: 'Duration & Price Options *',
+        btnAddVar: 'Add Option',
         lblMin: 'Duration (min) *',
         lblPrice: 'Price (VND) *',
         lblPop: 'Mark as Popular',
@@ -1215,6 +1213,8 @@
         modalAddSvc: 'Thêm dịch vụ mới',
         modalEditSvc: 'Chỉnh sửa dịch vụ',
         lblCat: 'Danh mục *',
+        lblVariants: 'Tùy chọn số phút & giá tiền *',
+        btnAddVar: 'Thêm mốc giờ',
         lblMin: 'Số phút *',
         lblPrice: 'Giá tiền (VND) *',
         lblPop: 'Đánh dấu "Yêu thích"',
@@ -1282,7 +1282,8 @@
       settings: Object.assign({}, DEFAULT_SETTINGS, loadJSON(STORAGE_KEYS.settings, {})),
       services: loadJSON(STORAGE_KEYS.services, DEFAULT_SERVICES),
       orders: loadJSON(STORAGE_KEYS.orders, DEFAULT_ORDERS),
-      cart: {}, // { [svcId]: qty }
+      selectedVariant: {}, // { [svcId]: index }
+      cart: {}, // { ['svcId::duration']: qty }
     };
 
     // ==================== CLOUD SYNC HELPERS ====================
@@ -1313,7 +1314,7 @@
           redirect: 'follow',
           credentials: 'omit',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload && payload.action === 'saveServices' ? { action: 'saveServices', services: packServicesForCloud(payload.services) } : payload)
         });
         return true;
       } catch (err) {
@@ -1350,7 +1351,7 @@
         if (data && data.ok) {
           let updated = false;
           if (Array.isArray(data.services) && data.services.length > 0) {
-            state.services = data.services;
+            state.services = normalizeCloudServices(data.services);
             saveJSON(STORAGE_KEYS.services, state.services);
             updated = true;
           }
@@ -1413,7 +1414,7 @@
           saveJSON(STORAGE_KEYS.orders, state.orders);
         }
         if (Array.isArray(data.services) && data.services.length > 0) {
-          state.services = data.services;
+          state.services = normalizeCloudServices(data.services);
           saveJSON(STORAGE_KEYS.services, state.services);
         }
         if (data.settings && typeof data.settings === 'object' && Object.keys(data.settings).length > 0) {
@@ -1467,6 +1468,39 @@
       if (typeof svc.desc === 'string') return svc.desc;
       return svc.desc[state.lang] || svc.desc.zh || '';
     }
+    function getServiceVariants(svc) {
+      if (Array.isArray(svc.variants) && svc.variants.length > 0) {
+        return svc.variants.map(v => ({ duration: Number(v.duration) || 60, price: Number(v.price) || 0 }));
+      }
+      if (svc.desc && Array.isArray(svc.desc._variants) && svc.desc._variants.length > 0) {
+        return svc.desc._variants.map(v => ({ duration: Number(v.duration) || 60, price: Number(v.price) || 0 }));
+      }
+      return [{ duration: Number(svc.duration) || 60, price: Number(svc.price) || 0 }];
+    }
+    function normalizeCloudServices(list) {
+      return (list || []).map(svc => {
+        const variants = getServiceVariants(svc);
+        const cleanDesc = typeof svc.desc === 'object' && svc.desc ? Object.assign({}, svc.desc) : { zh: svc.desc || '', en: '', vi: '' };
+        delete cleanDesc._variants;
+        return Object.assign({}, svc, {
+          duration: variants[0].duration,
+          price: variants[0].price,
+          variants,
+          desc: cleanDesc
+        });
+      });
+    }
+    function packServicesForCloud(list) {
+      return (list || []).map(svc => {
+        const variants = getServiceVariants(svc);
+        const packedDesc = Object.assign({}, (typeof svc.desc === 'object' && svc.desc) ? svc.desc : { zh: svc.desc || '' }, { _variants: variants });
+        return Object.assign({}, svc, {
+          duration: variants[0].duration,
+          price: variants[0].price,
+          desc: packedDesc
+        });
+      });
+    }
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1498,14 +1532,19 @@
       let perPersonMin = 0;
       let perPersonPrice = 0;
       const items = [];
-      for (const [id, qty] of Object.entries(state.cart)) {
+      for (const [cartKey, qty] of Object.entries(state.cart)) {
         if (qty <= 0) continue;
-        const svc = state.services.find(s => s.id === id);
+        const parts = cartKey.split('::');
+        const svcId = parts[0];
+        const targetDur = parts.length > 1 ? Number(parts[1]) : null;
+        const svc = state.services.find(s => s.id === svcId);
         if (!svc) continue;
+        const variants = getServiceVariants(svc);
+        const v = (targetDur !== null ? variants.find(x => x.duration === targetDur) : null) || variants[0];
         itemCount += qty;
-        perPersonMin += (Number(svc.duration) || 0) * qty;
-        perPersonPrice += (Number(svc.price) || 0) * qty;
-        items.push({ id: svc.id, name: svc.name.zh || getServiceName(svc), duration: svc.duration, price: svc.price, qty });
+        perPersonMin += (Number(v.duration) || 0) * qty;
+        perPersonPrice += (Number(v.price) || 0) * qty;
+        items.push({ cartKey, id: svc.id, name: svc.name.zh || getServiceName(svc), duration: v.duration, price: v.price, qty });
       }
       const guestsEl = document.getElementById('book-guests');
       const guests = guestsEl ? Number(guestsEl.value) || 1 : 1;
@@ -1642,6 +1681,8 @@
       setTxt('adm-gh-4-t', a.gh4t);
       setTxt('adm-gh-4-d', a.gh4d);
       setTxt('adm-svc-lbl-cat', a.lblCat);
+      setTxt('adm-svc-lbl-variants', a.lblVariants);
+      setTxt('adm-btn-add-var', a.btnAddVar);
       setTxt('adm-svc-lbl-min', a.lblMin);
       setTxt('adm-svc-lbl-price', a.lblPrice);
       setTxt('adm-svc-lbl-pop', a.lblPop);
@@ -1690,11 +1731,31 @@
       }
 
       grid.innerHTML = list.map(svc => {
-        const qty = state.cart[svc.id] || 0;
+        const variants = getServiceVariants(svc);
+        const selIdx = Math.min(state.selectedVariant[svc.id] || 0, variants.length - 1);
+        const activeVar = variants[selIdx];
+        const cartKey = `${svc.id}::${activeVar.duration}`;
+        const qty = state.cart[cartKey] || 0;
+        const totalSvcQty = variants.reduce((acc, v) => acc + (state.cart[`${svc.id}::${v.duration}`] || 0), 0);
         const name = getServiceName(svc);
         const desc = getServiceDesc(svc);
+
+        const variantPills = variants.length > 1
+          ? `<div class="flex flex-wrap gap-1.5 mb-3">
+              ${variants.map((v, idx) => {
+                const isActive = idx === selIdx;
+                const vQty = state.cart[`${svc.id}::${v.duration}`] || 0;
+                return `<button type="button" data-sel-svc="${svc.id}" data-sel-idx="${idx}" class="btn-sel-var px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
+                  isActive
+                    ? 'bg-spa-sage text-white border-spa-sage shadow-sm'
+                    : 'bg-spa-cream text-spa-ink border-spa-stone hover:bg-spa-sand'
+                }">${v.duration} ${t.minutes}${vQty > 0 ? ` (${vQty})` : ''}</button>`;
+              }).join('')}
+            </div>`
+          : '';
+
         return `
-          <div class="bg-white rounded-2xl border ${qty > 0 ? 'border-spa-sage ring-1 ring-spa-sage/20' : 'border-spa-stone'} p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+          <div class="bg-white rounded-2xl border ${totalSvcQty > 0 ? 'border-spa-sage ring-1 ring-spa-sage/20' : 'border-spa-stone'} p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
             <div>
               <div class="flex items-start justify-between gap-2 mb-2">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -1703,27 +1764,28 @@
                 </div>
                 <span class="inline-flex items-center gap-1 text-xs font-semibold text-spa-sage shrink-0">
                   <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                  ${svc.duration} ${t.minutes}
+                  ${activeVar.duration} ${t.minutes}
                 </span>
               </div>
               <h3 class="font-bold text-base text-spa-ink leading-snug mb-1.5">${escapeHtml(name)}</h3>
-              <p class="text-xs text-spa-muted leading-relaxed mb-4">${escapeHtml(desc)}</p>
+              <p class="text-xs text-spa-muted leading-relaxed mb-3">${escapeHtml(desc)}</p>
+              ${variantPills}
             </div>
             <div class="flex items-end justify-between gap-3 pt-3 border-t border-spa-stone/60">
               <div>
-                <div class="font-bold text-lg text-spa-ink leading-none">${formatVND(svc.price)}</div>
-                ${state.showTwd ? `<div class="text-[11px] text-spa-muted mt-1">${formatTWD(svc.price)}</div>` : ''}
+                <div class="font-bold text-lg text-spa-ink leading-none">${formatVND(activeVar.price)}</div>
+                ${state.showTwd ? `<div class="text-[11px] text-spa-muted mt-1">${formatTWD(activeVar.price)}</div>` : ''}
               </div>
               ${qty === 0 ? `
-                <button data-add="${svc.id}" class="btn-add-svc inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white text-xs font-semibold transition">
+                <button data-add="${cartKey}" class="btn-add-svc inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-spa-sage hover:bg-spa-sageDark text-white text-xs font-semibold transition">
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>${t.add}</span>
                 </button>
               ` : `
                 <div class="inline-flex items-center gap-1 bg-spa-sand rounded-xl p-1 border border-spa-stone">
-                  <button data-dec="${svc.id}" class="btn-dec-svc w-7 h-7 rounded-lg bg-white hover:bg-spa-cream flex items-center justify-center text-spa-ink font-bold text-sm shadow-sm">-</button>
+                  <button data-dec="${cartKey}" class="btn-dec-svc w-7 h-7 rounded-lg bg-white hover:bg-spa-cream flex items-center justify-center text-spa-ink font-bold text-sm shadow-sm">-</button>
                   <span class="w-6 text-center text-xs font-bold text-spa-ink">${qty}</span>
-                  <button data-add="${svc.id}" class="btn-add-svc w-7 h-7 rounded-lg bg-spa-sage hover:bg-spa-sageDark text-white flex items-center justify-center font-bold text-sm">+</button>
+                  <button data-add="${cartKey}" class="btn-add-svc w-7 h-7 rounded-lg bg-spa-sage hover:bg-spa-sageDark text-white flex items-center justify-center font-bold text-sm">+</button>
                 </div>
               `}
             </div>
@@ -1731,6 +1793,12 @@
         `;
       }).join('');
 
+      grid.querySelectorAll('.btn-sel-var').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedVariant[btn.dataset.selSvc] = Number(btn.dataset.selIdx) || 0;
+          renderServices();
+        });
+      });
       grid.querySelectorAll('.btn-add-svc').forEach(btn => {
         btn.addEventListener('click', () => updateCartQty(btn.dataset.add, 1));
       });
@@ -1788,9 +1856,9 @@
               <div class="text-xs text-spa-muted">${it.duration} ${t.minutes} · ${formatVND(it.price)}</div>
             </div>
             <div class="inline-flex items-center gap-1 bg-spa-sand rounded-lg p-0.5 shrink-0">
-              <button data-cart-dec="${it.id}" class="w-6 h-6 rounded bg-white text-spa-ink font-bold text-xs">-</button>
+              <button data-cart-dec="${it.cartKey}" class="w-6 h-6 rounded bg-white text-spa-ink font-bold text-xs">-</button>
               <span class="w-5 text-center text-xs font-bold">${it.qty}</span>
-              <button data-cart-inc="${it.id}" class="w-6 h-6 rounded bg-spa-sage text-white font-bold text-xs">+</button>
+              <button data-cart-inc="${it.cartKey}" class="w-6 h-6 rounded bg-spa-sage text-white font-bold text-xs">+</button>
             </div>
           </div>
         `;
@@ -2126,8 +2194,8 @@
               <div class="text-[11px] text-spa-muted truncate max-w-xs">${escapeHtml(subName)}</div>
             </td>
             <td class="px-3 py-3 text-xs">${escapeHtml(cat ? (cat[state.lang] || cat.zh) : svc.category)}</td>
-            <td class="px-3 py-3 font-medium">${svc.duration} ${escapeHtml(a.minUnit)}</td>
-            <td class="px-3 py-3 font-semibold text-spa-sage">${formatVND(svc.price)}</td>
+            <td class="px-3 py-3 font-medium text-xs space-y-0.5">${getServiceVariants(svc).map(v => `<div>${v.duration} ${escapeHtml(a.minUnit)}</div>`).join('')}</td>
+            <td class="px-3 py-3 font-semibold text-spa-sage text-xs space-y-0.5">${getServiceVariants(svc).map(v => `<div>${formatVND(v.price)}</div>`).join('')}</td>
             <td class="px-3 py-3">
               <button data-svc-toggle="${svc.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
                 svc.active !== false
@@ -2172,6 +2240,45 @@
       });
     }
 
+    function renderVariantEditorRows(variants) {
+      const container = document.getElementById('svc-variants-list');
+      const a = ADMIN_I18N[state.lang] || ADMIN_I18N.zh;
+      const list = (variants && variants.length > 0) ? variants : [{ duration: 60, price: 350000 }];
+      container.innerHTML = list.map((v, idx) => `
+        <div class="variant-row flex items-center gap-2">
+          <div class="flex-1 flex items-center gap-1 bg-white border border-spa-stone rounded-xl px-2.5 py-1.5">
+            <input type="number" min="10" step="5" value="${Number(v.duration) || 60}" class="var-dur w-full text-xs focus:outline-none" placeholder="60" required />
+            <span class="text-[11px] text-spa-muted shrink-0">${escapeHtml(a.minUnit)}</span>
+          </div>
+          <div class="flex-1 flex items-center gap-1 bg-white border border-spa-stone rounded-xl px-2.5 py-1.5">
+            <input type="number" min="0" step="10000" value="${Number(v.price) || 0}" class="var-price w-full text-xs focus:outline-none" placeholder="350000" required />
+            <span class="text-[11px] text-spa-muted shrink-0">₫</span>
+          </div>
+          <button type="button" class="btn-del-var p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition ${list.length <= 1 ? 'opacity-40 pointer-events-none' : ''}" title="${escapeHtml(a.btnDel)}">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.btn-del-var').forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          const cur = readVariantEditorRows();
+          if (cur.length <= 1) return;
+          cur.splice(idx, 1);
+          renderVariantEditorRows(cur);
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function readVariantEditorRows() {
+      const rows = Array.from(document.querySelectorAll('#svc-variants-list .variant-row'));
+      return rows.map(r => ({
+        duration: Number(r.querySelector('.var-dur').value) || 60,
+        price: Number(r.querySelector('.var-price').value) || 0
+      }));
+    }
+
     function openServiceModal(id = null) {
       const modal = document.getElementById('modal-service');
       const form = document.getElementById('form-service');
@@ -2182,16 +2289,19 @@
         document.getElementById('service-modal-title').textContent = (ADMIN_I18N[state.lang] || ADMIN_I18N.zh).modalEditSvc;
         document.getElementById('svc-id').value = svc.id;
         document.getElementById('svc-category').value = svc.category;
-        document.getElementById('svc-duration').value = svc.duration;
-        document.getElementById('svc-price').value = svc.price;
         document.getElementById('svc-popular').checked = !!svc.popular;
         document.getElementById('svc-name-zh').value = svc.name.zh || '';
         document.getElementById('svc-name-en').value = svc.name.en || '';
         document.getElementById('svc-name-vi').value = svc.name.vi || '';
         document.getElementById('svc-desc-zh').value = svc.desc.zh || '';
+        renderVariantEditorRows(getServiceVariants(svc));
       } else {
         document.getElementById('service-modal-title').textContent = (ADMIN_I18N[state.lang] || ADMIN_I18N.zh).modalAddSvc;
         document.getElementById('svc-id').value = '';
+        renderVariantEditorRows([
+          { duration: 30, price: 300000 },
+          { duration: 60, price: 500000 }
+        ]);
       }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2206,11 +2316,19 @@
     function handleServiceSave(e) {
       e.preventDefault();
       const id = document.getElementById('svc-id').value;
+      const variants = readVariantEditorRows().filter(v => v.duration > 0);
+      if (variants.length === 0) {
+        showToast('請至少設定一組時長與價格', 'error');
+        return;
+      }
+      variants.sort((a, b) => a.duration - b.duration);
+
       const payload = {
         id: id || `svc-${Date.now()}`,
         category: document.getElementById('svc-category').value,
-        duration: Number(document.getElementById('svc-duration').value) || 60,
-        price: Number(document.getElementById('svc-price').value) || 0,
+        duration: variants[0].duration,
+        price: variants[0].price,
+        variants,
         popular: document.getElementById('svc-popular').checked,
         active: true,
         name: {
@@ -2240,7 +2358,7 @@
       renderAdminServices();
       renderServices();
       pushToCloud({ action: 'saveServices', services: state.services }, true).then(ok => {
-        showToast(ok ? '服務已儲存並同步雲端（手機重整即時生效）' : '服務項目已儲存（本機）', 'success');
+        showToast(ok ? (ADMIN_I18N[state.lang] || ADMIN_I18N.zh).toastSvcSaved : '服務項目已儲存（本機）', 'success');
       });
     }
 
@@ -2514,6 +2632,13 @@ function doPost(e) {
 
       // Service modal
       document.getElementById('btn-open-service-modal').addEventListener('click', () => openServiceModal(null));
+      document.getElementById('btn-add-variant-row').addEventListener('click', () => {
+        const cur = readVariantEditorRows();
+        const lastDur = cur.length > 0 ? cur[cur.length - 1].duration : 30;
+        const lastPrice = cur.length > 0 ? cur[cur.length - 1].price : 300000;
+        cur.push({ duration: lastDur + 30, price: lastPrice + 150000 });
+        renderVariantEditorRows(cur);
+      });
       document.getElementById('btn-close-service-modal').addEventListener('click', closeServiceModal);
       document.getElementById('btn-cancel-service-modal').addEventListener('click', closeServiceModal);
       document.getElementById('form-service').addEventListener('submit', handleServiceSave);
