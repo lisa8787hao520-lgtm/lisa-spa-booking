@@ -377,6 +377,7 @@
             <table class="w-full text-left text-xs sm:text-sm min-w-[680px]">
               <thead class="bg-spa-sand/70 text-spa-muted text-xs border-b border-spa-stone">
                 <tr>
+                  <th id="adm-th-order" class="px-3 py-3 font-semibold w-24">順序</th>
                   <th id="adm-th-svc" class="px-4 py-3 font-semibold">服務項目</th>
                   <th id="adm-th-cat" class="px-3 py-3 font-semibold">分類</th>
                   <th id="adm-th-min" class="px-3 py-3 font-semibold">分鐘數</th>
@@ -1281,8 +1282,12 @@
         therapistPh: '指派師父（如：師父 A）',
         btnWaReply: 'WhatsApp 回覆',
         waReplyTpl: (o, store) => `您好 ${o.name}，這裡是 ${store}。已收到您的預約（單號 ${o.id}，${o.date} ${o.time}，共 ${o.guests} 位），為您確認預約成功，期待您的光臨！`,
-        svcHint: '在此新增或修改服務名稱、分鐘數、價格後，前端預約頁面與雲端會立即同步更新。',
+        svcHint: '可用左側 ↑ ↓ 按鈕調整項目顯示順序；新增或修改價格與分鐘數後，前台與手機都會同步更新（原有價格完整保留）。',
         btnAddSvc: '新增服務項目',
+        thOrder: '順序',
+        moveUp: '上移',
+        moveDown: '下移',
+        toastOrderMoved: '順序已調整並同步雲端（手機重整即時生效）',
         thSvc: '服務項目',
         thCat: '分類',
         thMin: '分鐘數',
@@ -1370,6 +1375,10 @@
         waReplyTpl: (o, store) => `Hello ${o.name}, this is ${store}. Your booking (${o.id}) on ${o.date} at ${o.time} for ${o.guests} guest(s) is confirmed. See you soon!`,
         svcHint: 'Changes to services, duration, or pricing sync directly to customer phones.',
         btnAddSvc: 'Add Service',
+        thOrder: 'Order',
+        moveUp: 'Move Up',
+        moveDown: 'Move Down',
+        toastOrderMoved: 'Order updated & synced to cloud',
         thSvc: 'Service',
         thCat: 'Category',
         thMin: 'Duration',
@@ -1455,8 +1464,12 @@
         therapistPh: 'Phân công KTV (VD: Lan)',
         btnWaReply: 'Nhắn WhatsApp',
         waReplyTpl: (o, store) => `Xin chào ${o.name}, đây là ${store}. Chúng tôi đã xác nhận lịch hẹn của bạn (mã ${o.id}) vào lúc ${o.time} ngày ${o.date} cho ${o.guests} khách. Hẹn gặp bạn nhé!`,
-        svcHint: 'Thêm hoặc sửa tên dịch vụ, thời gian, giá tiền tại đây sẽ tự động đồng bộ sang điện thoại của khách.',
+        svcHint: 'Dùng nút ↑ ↓ bên trái để sắp xếp thứ tự hiển thị; thêm hoặc sửa giá sẽ tự động đồng bộ sang điện thoại của khách.',
         btnAddSvc: 'Thêm dịch vụ mới',
+        thOrder: 'Thứ tự',
+        moveUp: 'Chuyển lên',
+        moveDown: 'Chuyển xuống',
+        toastOrderMoved: 'Đã đổi thứ tự và đồng bộ đám mây',
         thSvc: 'Tên dịch vụ',
         thCat: 'Danh mục',
         thMin: 'Thời gian',
@@ -1906,6 +1919,7 @@
       setTxt('adm-btn-export', a.btnExport);
       setTxt('adm-svc-hint', a.svcHint);
       setTxt('adm-btn-add-svc', a.btnAddSvc);
+      setTxt('adm-th-order', a.thOrder);
       setTxt('adm-th-svc', a.thSvc);
       setTxt('adm-th-cat', a.thCat);
       setTxt('adm-th-min', a.thMin);
@@ -2441,12 +2455,25 @@
     function renderAdminServices() {
       const tbody = document.getElementById('admin-services-tbody');
       const a = ADMIN_I18N[state.lang] || ADMIN_I18N.zh;
-      tbody.innerHTML = state.services.map(svc => {
+      const totalSvcs = state.services.length;
+      tbody.innerHTML = state.services.map((svc, idx) => {
         const cat = CATEGORIES.find(c => c.id === svc.category);
         const primaryName = getServiceName(svc);
         const subName = state.lang === 'vi' ? (svc.name.zh || svc.name.en || '') : (svc.name.vi || svc.name.en || '');
+        const isFirst = idx === 0;
+        const isLast = idx === totalSvcs - 1;
         return `
           <tr class="hover:bg-spa-cream/50 transition">
+            <td class="px-3 py-3 whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-svc-move="${svc.id}" data-dir="-1" title="${escapeHtml(a.moveUp)}" ${isFirst ? 'disabled' : ''} class="w-7 h-7 rounded-lg border border-spa-stone bg-white hover:bg-spa-sand flex items-center justify-center text-spa-ink transition ${isFirst ? 'opacity-30 cursor-not-allowed' : ''}">
+                  <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-svc-move="${svc.id}" data-dir="1" title="${escapeHtml(a.moveDown)}" ${isLast ? 'disabled' : ''} class="w-7 h-7 rounded-lg border border-spa-stone bg-white hover:bg-spa-sand flex items-center justify-center text-spa-ink transition ${isLast ? 'opacity-30 cursor-not-allowed' : ''}">
+                  <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
             <td class="px-4 py-3">
               <div class="font-semibold text-spa-ink">${escapeHtml(primaryName)}</div>
               <div class="text-[11px] text-spa-muted truncate max-w-xs">${escapeHtml(subName)}</div>
@@ -2485,6 +2512,24 @@
       tbody.querySelectorAll('[data-svc-edit]').forEach(btn => {
         btn.addEventListener('click', () => openServiceModal(btn.dataset.svcEdit));
       });
+      tbody.querySelectorAll('[data-svc-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.svcMove;
+          const dir = Number(btn.dataset.dir);
+          const idx = state.services.findIndex(x => x.id === id);
+          const targetIdx = idx + dir;
+          if (idx < 0 || targetIdx < 0 || targetIdx >= state.services.length) return;
+          const temp = state.services[idx];
+          state.services[idx] = state.services[targetIdx];
+          state.services[targetIdx] = temp;
+          saveJSON(STORAGE_KEYS.services, state.services);
+          renderAdminServices();
+          renderServices();
+          pushToCloud({ action: 'saveServices', services: state.services }, true).then(ok => {
+            showToast(ok ? a.toastOrderMoved : '已調整順序（本機）', 'success');
+          });
+        });
+      });
       tbody.querySelectorAll('[data-svc-del]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.services = state.services.filter(s => s.id !== btn.dataset.svcDel);
@@ -2496,6 +2541,7 @@
           });
         });
       });
+      lucide.createIcons();
     }
 
     function renderVariantEditorRows(variants) {
